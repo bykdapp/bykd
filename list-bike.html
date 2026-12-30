@@ -1,0 +1,2712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BYKD – List Your Bike (6-Step Wizard)</title>
+
+  <!-- Supabase JS v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text: #0F172A;
+      --muted: #64748B;
+      --primary: #2563EB;
+      --primary-dark: #1D4ED8;
+      --primary-soft: #EFF6FF;
+      --primary-border: #BFDBFE;
+      --success: #F97316;
+      --success-soft: #FFF7ED;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 25px rgba(15, 23, 42, 0.08);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      border-left: 1px solid var(--border);
+      padding-left: 10px;
+      margin-left: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .draft-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .draft-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .btn-ghost:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    /* Stepper */
+    .stepper-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .stepper-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .step-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .step-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .step-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .step-btn.completed {
+      background: var(--surface);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-btn.active .step-num {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .step-btn.completed .step-num {
+      background: var(--success);
+      border-color: var(--success);
+      color: #FFFFFF;
+    }
+
+    .step-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Validation Banner */
+    .validation-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: #991B1B;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-size: 13px;
+    }
+
+    .validation-banner ul {
+      margin: 4px 0 0;
+      padding-left: 18px;
+    }
+
+    /* Wizard Card */
+    .wizard-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .step-panel {
+      padding: 28px;
+    }
+
+    .step-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+
+    .step-title {
+      margin: 4px 0 0;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .step-desc {
+      margin: 6px 0 22px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* Forms */
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .field-group {
+      position: relative;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .req {
+      color: var(--danger);
+    }
+
+    .opt {
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      background: var(--surface);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .field-error {
+      margin: 6px 0 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--danger);
+    }
+
+    .field-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    .char-count {
+      font-size: 12px;
+      color: var(--muted);
+      margin-left: auto;
+    }
+
+    /* Autocomplete Dropdown */
+    .dropdown {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      z-index: 35;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .dropdown-item {
+      width: 100%;
+      text-align: left;
+      padding: 9px 14px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      display: block;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .dropdown-item:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Step 2: Photos */
+    .step-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .counter-badge {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border-strong);
+      background: var(--bg);
+      border-radius: var(--radius-lg);
+      padding: 36px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .dropzone-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .photos-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .photo-card {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .photo-card.primary {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+    }
+
+    .photo-thumb {
+      aspect-ratio: 1 / 1;
+      background: #F1F5F9;
+      overflow: hidden;
+    }
+
+    .photo-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .primary-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      padding: 3px 8px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: var(--primary);
+      color: #FFFFFF;
+      border-radius: 999px;
+    }
+
+    .remove-photo-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .remove-photo-btn:hover {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .photo-card-footer {
+      padding: 8px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .set-primary-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .set-primary-btn:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .primary-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      padding: 4px 0;
+      margin: 0;
+    }
+
+    /* Step 3: Accessories */
+    .accessories-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .check-card {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .check-card.checked {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+
+    .check-card input {
+      accent-color: var(--primary);
+      width: 15px;
+      height: 15px;
+      margin: 0;
+    }
+
+    /* Step 4: Pricing */
+    .pricing-layout {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .input-affix-wrap {
+      position: relative;
+    }
+
+    .prefix {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-weight: 700;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .suffix {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-weight: 600;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .has-prefix {
+      padding-left: 30px;
+    }
+
+    .has-suffix {
+      padding-right: 72px;
+    }
+
+    .slider-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .slider-pill {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .range-input {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .range-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .summary-card {
+      background: #0F172A;
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .summary-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #93C5FD;
+      margin: 0;
+    }
+
+    .summary-rate {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .summary-rate strong {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .summary-rate span {
+      font-size: 14px;
+      color: #CBD5E1;
+    }
+
+    .summary-lines {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(148, 163, 184, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      color: #CBD5E1;
+    }
+
+    .summary-row.discount {
+      color: #6EE7B7;
+    }
+
+    .summary-row.total {
+      padding-top: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.25);
+      font-size: 16px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .summary-row.total span:last-child {
+      color: #93C5FD;
+    }
+
+    .summary-note {
+      margin: 14px 0 0;
+      font-size: 12px;
+      color: #94A3B8;
+      line-height: 1.5;
+    }
+
+    .recommend-card {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .recommend-values {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 4px;
+      font-size: 14px;
+      color: #1E3A8A;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      cursor: pointer;
+    }
+
+    .toggle-row input {
+      accent-color: var(--primary);
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    .calc-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .calc-mode-btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .calc-mode-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    /* Step 5: Location & Availability */
+    .privacy-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: #1E3A8A;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 13px;
+      margin-bottom: 20px;
+    }
+
+    .map-preview-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #F1F5F9;
+      margin-top: 12px;
+    }
+
+    .map-preview-footer {
+      background: var(--surface);
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .days-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .day-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .day-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .day-chip input {
+      display: none;
+    }
+
+    .calendar-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-top: 16px;
+    }
+
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .cal-nav-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .cal-nav-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .cal-weekdays, .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .cal-weekdays span {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      padding-bottom: 4px;
+    }
+
+    .cal-day {
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .cal-day:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .cal-day.blocked {
+      background: #FEE2E2;
+      border-color: #FCA5A5;
+      color: #991B1B;
+      text-decoration: line-through;
+    }
+
+    .calendar-legend {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    /* Step 6: Review */
+    .review-section {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .review-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .review-header h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .edit-link {
+      background: transparent;
+      border: none;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .edit-link:hover {
+      background: var(--primary-soft);
+      text-decoration: underline;
+    }
+
+    .review-photos {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 10px;
+    }
+
+    .review-main-photo {
+      aspect-ratio: 16 / 10;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #F1F5F9;
+      border: 1px solid var(--border);
+    }
+
+    .review-main-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .review-extra-photos {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .review-extra-photos img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .notice-bar {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #475569;
+      margin-top: 16px;
+    }
+
+    /* Confirmation */
+    .confirmation-panel {
+      text-align: center;
+      padding: 48px 24px;
+    }
+
+    .confirm-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: var(--success-soft);
+      color: var(--success);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 18px;
+      font-size: 30px;
+      font-weight: 800;
+    }
+
+    .confirm-pill {
+      display: inline-block;
+      margin-top: 18px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .confirm-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 26px;
+    }
+
+    /* Footer */
+    .wizard-footer {
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      padding: 16px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #F1F5F9;
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-success:hover {
+      background: #EA580C;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Responsive */
+    @media (max-width: 820px) {
+      .stepper-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .pricing-layout {
+        grid-template-columns: 1fr;
+      }
+      .accessories-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .photos-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .review-photos {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .brand-sub, .draft-pill {
+        display: none;
+      }
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .step-panel {
+        padding: 20px 16px;
+      }
+      .wizard-footer {
+        padding: 14px 16px;
+      }
+      .step-title {
+        font-size: 20px;
+      }
+    }
+
+/* Login Gate Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      max-width: 420px;
+      width: 100%;
+      padding: 28px;
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 20px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .modal-close:hover {
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin: 16px 0;
+    }
+
+    .auth-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand" style="text-decoration: none; color: inherit;">
+        <img
+          src="logo.png"
+          alt="BYKD Logo"
+          style="width: 36px; height: 36px; border-radius: 10px; object-fit: contain; background: #FFFFFF; border: 0px solid #E2E8F0; padding: 2px;"
+        />
+        <span class="brand-title">BYKD</span>
+        <span class="brand-sub">List Your Bike</span>
+      </a>
+
+      <div class="header-actions">
+        <span id="draft-status" class="draft-pill">
+          <span class="draft-dot"></span>
+          Draft saved locally
+        </span>
+        <button type="button" class="btn-ghost" onclick="resetDraft()">Reset Draft</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 6-Step Progress Stepper -->
+    <nav id="stepper-nav" class="stepper-card" aria-label="Listing progress">
+      <div id="stepper-container" class="stepper-grid"></div>
+    </nav>
+
+    <!-- Validation Summary Banner -->
+    <div id="validation-banner" class="validation-banner hidden" role="alert">
+      <span style="font-size: 16px; font-weight: 800;">&#9888;</span>
+      <div>
+        <strong>Please fix the following before continuing:</strong>
+        <ul id="validation-banner-list"></ul>
+      </div>
+    </div>
+
+    <!-- Wizard Card -->
+    <div class="wizard-card">
+
+      <!-- STEP 1: BIKE DETAILS -->
+      <section id="step-1" class="step-panel">
+        <span class="step-eyebrow">Step 1 of 6</span>
+        <h1 class="step-title">Bike Details</h1>
+        <p class="step-desc">Tell riders the basics about your bicycle so it stands out in search.</p>
+
+        <div class="form-stack">
+          <div class="field-group">
+            <label class="field-label" for="input-title">Listing Title <span class="req">*</span></label>
+            <input id="input-title" class="input" type="text" placeholder="e.g. Trek Marlin 6 – Great for Trails &amp; Commuting" oninput="handleFieldInput('title', this.value)" />
+            <p id="err-title" class="field-error hidden"></p>
+          </div>
+
+          <div class="grid-2">
+            <div class="field-group">
+              <label class="field-label" for="input-type">Bike Type <span class="req">*</span></label>
+              <select id="input-type" class="select" onchange="handleFieldInput('type', this.value)">
+                <option value="">Select bike type...</option>
+                <option value="Mountain">Mountain</option>
+                <option value="Road">Road</option>
+                <option value="Electric">Electric</option>
+                <option value="Hybrid">Hybrid</option>
+                <option value="BMX">BMX</option>
+                <option value="Cruiser">Cruiser</option>
+                <option value="Other">Other</option>
+              </select>
+              <p id="err-type" class="field-error hidden"></p>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="input-brand">Brand <span class="req">*</span></label>
+              <input id="input-brand" class="input" type="text" placeholder="e.g. Trek, Giant, Specialized" oninput="handleFieldInput('brand', this.value)" />
+              <p id="err-brand" class="field-error hidden"></p>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="input-model">Model <span class="opt">(optional)</span></label>
+            <input id="input-model" class="input" type="text" autocomplete="off"
+              placeholder="Start typing e.g. Trek Marlin 6, Giant TCR, Canyon Endurace..."
+              oninput="handleModelInput(this.value)"
+              onfocus="searchBikeModels(this.value)" />
+            <div id="bike-model-suggestions" class="dropdown hidden"></div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="input-description">Description <span class="req">*</span></label>
+            <textarea id="input-description" class="textarea"
+              placeholder="Describe the bike's ride feel, recent servicing, ideal terrain, and anything renters should know..."
+              oninput="handleFieldInput('description', this.value)"></textarea>
+            <div class="field-meta">
+              <p id="err-description" class="field-error hidden" style="margin:0;"></p>
+              <span id="desc-char-count" class="char-count">0 characters</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 2: UPLOAD PHOTOS -->
+      <section id="step-2" class="step-panel hidden">
+        <div class="step-header-row">
+          <div>
+            <span class="step-eyebrow">Step 2 of 6</span>
+            <h1 class="step-title">Upload Photos</h1>
+            <p class="step-desc" style="margin-bottom:0;">Add up to 8 clear photos (JPG, PNG, or WEBP). Choose one as your primary cover image.</p>
+          </div>
+          <span id="photo-counter-badge" class="counter-badge">0 / 8 photos uploaded</span>
+        </div>
+
+        <div id="dropzone" class="dropzone" onclick="document.getElementById('photo-file-input').click()">
+          <input id="photo-file-input" type="file" accept="image/jpeg,image/png,image/webp" multiple class="hidden" onchange="handlePhotoFiles(this.files)" />
+          <div class="dropzone-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <p style="margin:0; font-size:14px; font-weight:700;">Drag &amp; drop photos here, or click to browse</p>
+          <p style="margin:4px 0 14px; font-size:12px; color:var(--muted);">Supports JPG, PNG, and WEBP &bull; Maximum 8 photos</p>
+          <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); document.getElementById('photo-file-input').click();">
+            Browse Files
+          </button>
+        </div>
+        <p id="err-photos" class="field-error hidden"></p>
+        <p id="photo-quota-warning" class="field-error hidden" style="color:#92400E;"></p>
+
+        <div id="photos-grid" class="photos-grid"></div>
+      </section>
+
+      <!-- STEP 3: SPECIFICATIONS (Simplified) -->
+      <section id="step-3" class="step-panel hidden">
+        <span class="step-eyebrow">Step 3 of 6</span>
+        <h1 class="step-title">Specifications</h1>
+        <p class="step-desc">Share the essentials so riders know what to expect.</p>
+
+        <div class="form-stack">
+          <div class="grid-2">
+            <div class="field-group">
+              <label class="field-label" for="input-condition">Bike Condition <span class="req">*</span></label>
+              <select id="input-condition" class="select" onchange="handleFieldInput('condition', this.value)">
+                <option value="">Select condition...</option>
+                <option value="New">New</option>
+                <option value="Excellent">Excellent</option>
+                <option value="Good">Good</option>
+                <option value="Fair">Fair</option>
+              </select>
+              <p id="err-condition" class="field-error hidden"></p>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="input-rider-height">Suitable Rider Height <span class="opt">(optional)</span></label>
+              <input id="input-rider-height" class="input" type="text" placeholder="e.g. 165–180 cm" oninput="handleFieldInput('riderHeight', this.value)" />
+            </div>
+          </div>
+
+          <div style="padding-top: 14px; border-top: 1px solid var(--border);">
+            <span class="field-label">Accessories Included <span class="opt">(optional)</span></span>
+            <div id="accessories-container" class="accessories-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 4: SET YOUR PRICE -->
+      <section id="step-4" class="step-panel hidden">
+        <span class="step-eyebrow">Step 4 of 6</span>
+        <h1 class="step-title">Set Your Price</h1>
+        <p class="step-desc">Enter your bike's estimated value to get a smart hourly &amp; day hire recommendation. Rentals are hourly or 1-day hire only.</p>
+
+        <div class="pricing-layout">
+          <div class="form-stack">
+            <div class="field-group">
+              <label class="field-label" for="input-bike-value">Estimated Bike Value (AUD) <span class="req">*</span></label>
+              <div class="input-affix-wrap">
+                <span class="prefix">$</span>
+                <input id="input-bike-value" class="input has-prefix has-suffix" type="number" min="1" step="50" placeholder="1200" oninput="handlePricingInput('estimatedValue', this.value)" />
+                <span class="suffix">AUD</span>
+              </div>
+              <p id="err-estimatedValue" class="field-error hidden"></p>
+            </div>
+
+            <div id="recommend-card" class="recommend-card hidden">
+              <div>
+                <strong style="font-size:12px; text-transform:uppercase; letter-spacing:0.06em; color:var(--primary);">Recommended Rates</strong>
+                <div class="recommend-values">
+                  <span>Hourly: <strong id="rec-hourly-text">$0/hr</strong></span>
+                  <span>Day Hire: <strong id="rec-day-text">$0/day</strong></span>
+                </div>
+              </div>
+              <button type="button" class="btn btn-primary" style="padding:8px 14px; font-size:13px;" onclick="applyRecommendedRates()">
+                Apply recommended rates
+              </button>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="input-hourly-price">Hourly Rental Rate (AUD) <span class="req">*</span></label>
+              <div class="input-affix-wrap">
+                <span class="prefix">$</span>
+                <input id="input-hourly-price" class="input has-prefix has-suffix" type="number" min="1" step="1" placeholder="12" oninput="handlePricingInput('hourlyRate', this.value)" />
+                <span class="suffix">AUD/hr</span>
+              </div>
+              <p id="err-hourlyRate" class="field-error hidden"></p>
+            </div>
+
+            <label class="toggle-row" for="toggle-day-hire">
+              <div>
+                <strong style="font-size:13px; display:block;">Offer 1-Day Hire Option <span class="opt">(optional)</span></strong>
+                <span style="font-size:12px; color:var(--muted);">Single day hire only — no multi-day or weekly rentals.</span>
+              </div>
+              <input id="toggle-day-hire" type="checkbox" onchange="handleDayHireToggle(this.checked)" />
+            </label>
+
+            <div id="day-hire-group" class="field-group hidden">
+              <label class="field-label" for="input-day-hire-price">Day Hire Rate (AUD) <span class="req">*</span></label>
+              <div class="input-affix-wrap">
+                <span class="prefix">$</span>
+                <input id="input-day-hire-price" class="input has-prefix has-suffix" type="number" min="1" step="1" placeholder="54" oninput="handlePricingInput('dayHireRate', this.value)" />
+                <span class="suffix">AUD/day</span>
+              </div>
+              <p id="err-dayHireRate" class="field-error hidden"></p>
+            </div>
+
+            <div class="slider-card">
+              <div class="calc-mode-tabs">
+                <button id="calc-tab-hourly" type="button" class="calc-mode-btn active" onclick="setCalcMode('hourly')">Hourly (1–8 hrs)</button>
+                <button id="calc-tab-day" type="button" class="calc-mode-btn" onclick="setCalcMode('day')">1 Day Hire</button>
+              </div>
+              <div id="calc-hours-wrap">
+                <div class="slider-header">
+                  <strong style="font-size:13px;">Number of rental hours</strong>
+                  <span id="calc-hours-label" class="slider-pill">4 hours</span>
+                </div>
+                <input id="calc-hours-slider" class="range-input" type="range" min="1" max="8" value="4" oninput="updatePricingSummary()" />
+                <div class="range-labels">
+                  <span>1 hr</span>
+                  <span>3 hrs</span>
+                  <span>6 hrs</span>
+                  <span>8 hrs</span>
+                </div>
+              </div>
+              <p id="calc-day-note" class="hidden" style="margin:4px 0 0; font-size:12px; color:var(--muted); text-align:center;">
+                Previewing a single 1-day hire booking.
+              </p>
+            </div>
+          </div>
+
+          <div class="summary-card">
+            <p class="summary-eyebrow">Live Pricing Summary</p>
+            <div class="summary-rate">
+              <strong id="summary-primary-rate">$0</strong>
+              <span id="summary-primary-unit">AUD / hr</span>
+            </div>
+            <div class="summary-lines">
+              <div class="summary-row">
+                <span>Estimated bike value</span>
+                <span id="summary-bike-value">$0</span>
+              </div>
+              <div class="summary-row">
+                <span id="summary-calc-desc">Hourly preview (4 hrs)</span>
+                <span id="summary-subtotal">$0.00</span>
+              </div>
+              <div class="summary-row total">
+                <span>Example Earnings</span>
+                <span id="summary-total">$0.00 AUD</span>
+              </div>
+            </div>
+            <p id="summary-note" class="summary-note">
+              Rentals are strictly hourly with an optional single-day hire rate.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 5: LOCATION & AVAILABILITY (Simplified) -->
+      <section id="step-5" class="step-panel hidden">
+        <span class="step-eyebrow">Step 5 of 6</span>
+        <h1 class="step-title">Location &amp; Availability</h1>
+        <p class="step-desc">Choose your pickup suburb and mark the days your bike is available.</p>
+
+        <div class="privacy-box">
+          <span style="font-weight:800;">&#128737;</span>
+          <div>
+            <strong>Approximate area only.</strong> Exact address is shared after booking confirmation.
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Left: Suburb + Inline SVG Preview -->
+          <div>
+            <div class="field-group">
+              <label class="field-label" for="input-suburb">Pickup Suburb <span class="req">*</span></label>
+              <input id="input-suburb" class="input" type="text" autocomplete="off"
+                placeholder="Start typing e.g. Bondi Beach, Surry Hills, Manly..."
+                oninput="searchSuburbs(this.value)"
+                onfocus="searchSuburbs(this.value)" />
+              <div id="suburb-suggestions" class="dropdown hidden"></div>
+              <p id="err-suburb" class="field-error hidden"></p>
+            </div>
+
+            <div class="map-preview-card">
+              <svg viewBox="0 0 400 210" width="100%" height="210" role="img" aria-label="Approximate pickup area map preview" style="display:block;">
+                <rect width="400" height="210" fill="#E2E8F0"></rect>
+                <!-- Subtle street grid -->
+                <g stroke="#F8FAFC" stroke-width="5">
+                  <line x1="0" y1="55" x2="400" y2="35"></line>
+                  <line x1="0" y1="125" x2="400" y2="145"></line>
+                  <line x1="85" y1="0" x2="105" y2="210"></line>
+                  <line x1="215" y1="0" x2="195" y2="210"></line>
+                  <line x1="325" y1="0" x2="345" y2="210"></line>
+                </g>
+                <!-- Water hint -->
+                <path d="M290 0 Q330 70 400 95 L400 0 Z" fill="#BFDBFE" opacity="0.7"></path>
+                <!-- Park hint -->
+                <rect x="24" y="138" width="90" height="50" rx="14" fill="#BBF7D0" opacity="0.75"></rect>
+                <!-- Approximate radius circle -->
+                <circle cx="200" cy="105" r="56" fill="#2563EB" fill-opacity="0.16" stroke="#2563EB" stroke-width="2.5"></circle>
+                <circle cx="200" cy="105" r="7" fill="#2563EB" stroke="#FFFFFF" stroke-width="2.5"></circle>
+                <!-- Suburb label pill -->
+                <rect x="105" y="168" width="190" height="28" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"></rect>
+                <text id="svg-suburb-label" x="200" y="186" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#0F172A">Sydney Area, NSW</text>
+              </svg>
+              <div class="map-preview-footer">
+                <strong id="map-label">Approximate pickup area</strong>
+                <span style="color:var(--muted);">Privacy radius ~1 km</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Available Days & Calendar -->
+          <div>
+            <span class="field-label">Available Rental Days</span>
+            <div id="available-days-container" class="days-row"></div>
+
+            <div class="calendar-card">
+              <div class="calendar-header">
+                <button type="button" class="cal-nav-btn" onclick="changeCalendarMonth(-1)" aria-label="Previous month">&lsaquo;</button>
+                <strong id="calendar-month-label" style="font-size:14px;"></strong>
+                <button type="button" class="cal-nav-btn" onclick="changeCalendarMonth(1)" aria-label="Next month">&rsaquo;</button>
+              </div>
+              <div class="cal-weekdays">
+                <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+              </div>
+              <div id="calendar-grid" class="cal-grid"></div>
+              <div class="calendar-legend">
+                <div>
+                  <span class="legend-dot" style="background:#FFFFFF; border:1px solid #CBD5E1;"></span>Available
+                  &nbsp;&nbsp;
+                  <span class="legend-dot" style="background:#FEE2E2; border:1px solid #FCA5A5;"></span>Unavailable
+                </div>
+                <strong id="blocked-dates-count" style="color:var(--text);">0 dates blocked</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 6: REVIEW AND PUBLISH -->
+      <section id="step-6" class="step-panel hidden">
+        <span class="step-eyebrow">Step 6 of 6</span>
+        <h1 class="step-title">Review &amp; Publish</h1>
+        <p class="step-desc">Double-check your listing before saving. Click <strong>Edit</strong> beside any section to jump back.</p>
+
+        <div id="review-content"></div>
+
+      </section>
+
+      <!-- CONFIRMATION SCREEN -->
+      <section id="step-confirmation" class="step-panel confirmation-panel hidden">
+        <div class="confirm-icon">&#10003;</div>
+        <h1 class="step-title" style="font-size:28px;">Listing Saved Locally!</h1>
+        <p class="step-desc" style="max-width:520px; margin:10px auto 0;">
+          Your listing passed all validation checks and has been saved locally in this browser.
+          <strong>Note:</strong> It is NOT permanently published to a database or connected to a payment system.
+        </p>
+        <div id="confirmation-summary-pill" class="confirm-pill"></div>
+        <div class="confirm-actions">
+          <button type="button" class="btn btn-secondary" onclick="goToStep(6)">Edit / View Listing</button>
+          <button type="button" class="btn btn-primary" onclick="resetDraft()">Start a New Listing</button>
+        </div>
+      </section>
+
+      <!-- Footer Navigation -->
+      <div id="wizard-footer" class="wizard-footer">
+        <button id="btn-back" type="button" class="btn btn-secondary" onclick="prevStep()">&larr; Back</button>
+        <button id="btn-next" type="button" class="btn btn-primary" onclick="nextStep()">Continue &rarr;</button>
+        <button id="btn-publish" type="button" class="btn btn-success hidden" onclick="publishListing()">&#10003; Publish Listing</button>
+      </div>
+    </div>
+  </main>
+
+<!-- Login / Sign Up Gate Modal -->
+  <div id="auth-gate-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-gate-title">
+    <div class="modal-card">
+      <button type="button" class="modal-close" onclick="closeAuthGateModal()" aria-label="Close">&times;</button>
+      <span class="step-eyebrow">Almost there!</span>
+      <h2 id="auth-gate-title" class="step-title" style="font-size:20px; margin-top:4px;">Sign in to publish your bike</h2>
+      <p style="margin:6px 0 0; font-size:13px; color:var(--muted);">
+        Your draft is safely saved. Log in or create an account so riders can message you and your listing is linked to your profile.
+      </p>
+
+      <div class="auth-tabs">
+        <button id="auth-tab-login" type="button" class="auth-tab active" onclick="setAuthGateMode('login')">Log in</button>
+        <button id="auth-tab-signup" type="button" class="auth-tab" onclick="setAuthGateMode('signup')">Sign up</button>
+      </div>
+
+      <form onsubmit="handleAuthGateSubmit(event)" class="form-stack" style="gap:12px;">
+        <div class="field-group">
+          <label class="field-label" for="auth-gate-email">Email</label>
+          <input id="auth-gate-email" class="input" type="email" required placeholder="you@example.com" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="auth-gate-password">Password</label>
+          <input id="auth-gate-password" class="input" type="password" required minlength="6" placeholder="••••••••" />
+        </div>
+        <p id="auth-gate-error" class="field-error hidden"></p>
+        <button id="auth-gate-submit" type="submit" class="btn btn-primary" style="width:100%;">
+          Log in &amp; Publish
+        </button>
+      </form>
+      <p style="margin:12px 0 0; font-size:11px; color:var(--muted); text-align:center;">
+        Local preview mode: signing in here sets a browser session. Connect Supabase Auth when deploying to your live site.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 0. SUPABASE CONFIGURATION
+      // =========================================================================
+      var SUPABASE_URL = 'https://hxgmbixiwuktkzfrzmkh.supabase.co';
+      var SUPABASE_ANON_KEY = 'sb_publishable_3s4zq0Ip1po_kCNMFTPOng_XfopkWOF';
+      var supabaseClient = (window.supabase && SUPABASE_URL.indexOf('YOUR_PROJECT_ID') === -1)
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        : null;
+        
+      // =========================================================================
+      // 1. STATE & SAFE STORAGE SERVICE (localStorage with in-memory fallback)
+      // =========================================================================
+      var STORAGE_KEY = 'bykd_add_bike_draft_v2';
+      var PUBLISHED_KEY = 'bykd_published_preview_v2';
+      var memoryFallback = {};
+
+      function createDefaultState() {
+        return {
+          currentStep: 1,
+          completedSteps: [],
+          title: '',
+          type: '',
+          brand: '',
+          model: '',
+          description: '',
+          photos: [], // { id, name, dataUrl, isPrimary }
+          condition: '',
+          riderHeight: '',
+          accessories: [],
+          estimatedValue: '',
+          hourlyRate: '',
+          offerDayHire: false,
+          dayHireRate: '',
+          suburb: '',
+          availableDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+          unavailableDates: []
+        };
+      }
+      var listingState = createDefaultState();
+      var calcMode = 'hourly';
+
+      var ListingService = {
+        saveDraft: function (state) {
+          try {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            return { ok: true, mode: 'localStorage' };
+          } catch (err) {
+            try {
+              var lightState = Object.assign({}, state, { photos: [] });
+              window.localStorage.setItem(STORAGE_KEY, JSON.stringify(lightState));
+              return { ok: true, mode: 'quota_light' };
+            } catch (err2) {
+              memoryFallback[STORAGE_KEY] = JSON.stringify(state);
+              return { ok: true, mode: 'memory' };
+            }
+          }
+        },
+        loadDraft: function () {
+          try {
+            var raw = window.localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              return Object.assign(createDefaultState(), JSON.parse(raw));
+            }
+          } catch (err) {
+            // Fall through to memory fallback
+          }
+          try {
+            if (memoryFallback[STORAGE_KEY]) {
+              return Object.assign(createDefaultState(), JSON.parse(memoryFallback[STORAGE_KEY]));
+            }
+          } catch (err2) {
+            return null;
+          }
+          return null;
+        },
+        clearDraft: function () {
+          try {
+            window.localStorage.removeItem(STORAGE_KEY);
+          } catch (err) {
+            // Ignore blocked storage
+          }
+          delete memoryFallback[STORAGE_KEY];
+        },
+        publishPreview: function (state) {
+          var record = Object.assign({}, state, {
+            id: 'local_' + Date.now(),
+            publishedAt: new Date().toISOString()
+          });
+          try {
+            var existing = JSON.parse(window.localStorage.getItem(PUBLISHED_KEY) || '[]');
+            existing.unshift(record);
+            window.localStorage.setItem(PUBLISHED_KEY, JSON.stringify(existing.slice(0, 5)));
+          } catch (err) {
+            memoryFallback[PUBLISHED_KEY] = JSON.stringify([record]);
+          }
+          return record;
+        }
+      };
+
+      // =========================================================================
+      // 2. DATA LISTS
+      // =========================================================================
+      var STEP_LABELS = ['Details', 'Photos', 'Specs', 'Pricing', 'Location', 'Review'];
+      var ACCESSORY_OPTIONS = ['Helmet', 'Bike lock', 'Lights', 'Phone holder', 'Other'];
+      var DAY_OPTIONS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+      var BIKE_MODELS = [
+        'Trek Marlin 4', 'Trek Marlin 5', 'Trek Marlin 6', 'Trek Marlin 7', 'Trek Marlin+ 8',
+        'Trek Madone', 'Trek Domane', 'Trek Checkpoint', 'Trek Dual Sport',
+        'Giant TCR', 'Giant Defy', 'Giant Revolt', 'Giant Talon E+',
+        'Specialized Tarmac', 'Specialized Roubaix', 'Specialized Diverge', 'Specialized Turbo Vado',
+        'Canyon Endurace', 'Canyon Aeroad', 'Canyon Ultimate',
+        'Cannondale SuperSix EVO', 'Cannondale Synapse', 'Cannondale Topstone',
+        'Polygon Siskiu T6', 'Polygon Siskiu T7', 'Polygon Strattos', 'Polygon Heist X',
+        'Merida Scultura', 'Merida Reacto', 'Merida Silex',
+        'Scott Addict', 'Scott Speedster', 'Santa Cruz Tallboy', 'Norco Storm',
+        'Avanti Discovery', 'Lekker Amsterdam', 'Gazelle Ultimate', 'Tern GSD', 'Reid RB250'
+      ];
+
+      var NSW_SUBURBS = [
+        'Bondi Beach', 'Bondi Junction', 'Surry Hills', 'Manly', 'Newtown',
+        'Parramatta', 'Coogee', 'Paddington', 'Marrickville', 'Chatswood',
+        'Cronulla', 'Balmain', 'Barangaroo', 'Darlinghurst', 'Randwick',
+        'Sydney CBD', 'Pyrmont', 'Glebe', 'Mosman', 'Double Bay',
+        'Redfern', 'Alexandria', 'Zetland', 'North Sydney', 'Wollongong', 'Newcastle'
+      ];
+
+      var today = new Date();
+      var calYear = today.getFullYear();
+      var calMonth = today.getMonth();
+
+      // =========================================================================
+      // 3. HELPERS
+      // =========================================================================
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function persist() {
+        var res = ListingService.saveDraft(listingState);
+        var status = document.getElementById('draft-status');
+        var warn = document.getElementById('photo-quota-warning');
+        if (res.mode === 'quota_light') {
+          if (warn) {
+            warn.textContent = 'Browser storage is full: text details are saved, while large photos remain in memory for this session.';
+            warn.classList.remove('hidden');
+          }
+          if (status) status.innerHTML = '<span class="draft-dot" style="background:#D97706;"></span> Saved (photos in memory)';
+        } else if (res.mode === 'memory') {
+          if (status) status.innerHTML = '<span class="draft-dot" style="background:#2563EB;"></span> Saved in session memory';
+        } else {
+          if (warn) warn.classList.add('hidden');
+          if (status) status.innerHTML = '<span class="draft-dot"></span> Draft saved locally';
+        }
+      }
+
+      // =========================================================================
+      // 4. STEPPER & NAVIGATION
+      // =========================================================================
+      function renderStepper() {
+        var container = document.getElementById('stepper-container');
+        container.innerHTML = STEP_LABELS.map(function (label, idx) {
+          var stepNum = idx + 1;
+          var isActive = listingState.currentStep === stepNum;
+          var isCompleted = listingState.completedSteps.indexOf(stepNum) !== -1;
+          var cls = 'step-btn' + (isActive ? ' active' : (isCompleted ? ' completed' : ''));
+          return (
+            '<button type="button" class="' + cls + '" onclick="goToStep(' + stepNum + ')">' +
+              '<span class="step-num">' + (isCompleted && !isActive ? '&#10003;' : stepNum) + '</span>' +
+              '<span class="step-label">' + label + '</span>' +
+            '</button>'
+          );
+        }).join('');
+      }
+
+      window.goToStep = function (stepNum) {
+        hideValidationBanner();
+        var panels = document.querySelectorAll('.step-panel');
+        for (var i = 0; i < panels.length; i++) {
+          panels[i].classList.add('hidden');
+        }
+
+        if (stepNum === 'confirmation') {
+          document.getElementById('step-confirmation').classList.remove('hidden');
+          document.getElementById('wizard-footer').classList.add('hidden');
+          document.getElementById('stepper-nav').classList.add('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+
+        document.getElementById('stepper-nav').classList.remove('hidden');
+        document.getElementById('wizard-footer').classList.remove('hidden');
+        listingState.currentStep = stepNum;
+        document.getElementById('step-' + stepNum).classList.remove('hidden');
+
+        document.getElementById('btn-back').disabled = (stepNum === 1);
+        document.getElementById('btn-next').classList.toggle('hidden', stepNum === 6);
+        document.getElementById('btn-publish').classList.toggle('hidden', stepNum !== 6);
+
+        if (stepNum === 5) updateMapPreview();
+        if (stepNum === 6) renderReviewStep();
+
+        renderStepper();
+        persist();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      window.nextStep = function () {
+        var errors = validateStep(listingState.currentStep);
+        if (errors.length > 0) {
+          showValidationErrors(errors);
+          return;
+        }
+        if (listingState.completedSteps.indexOf(listingState.currentStep) === -1) {
+          listingState.completedSteps.push(listingState.currentStep);
+        }
+        if (listingState.currentStep < 6) {
+          window.goToStep(listingState.currentStep + 1);
+        }
+      };
+
+      window.prevStep = function () {
+        if (listingState.currentStep > 1) {
+          window.goToStep(listingState.currentStep - 1);
+        }
+      };
+
+      // =========================================================================
+      // 5. VALIDATION
+      // =========================================================================
+      function validateStep(step) {
+        var errors = [];
+        if (step === 1) {
+          if (!listingState.title.trim()) errors.push({ field: 'title', msg: 'Listing title is required.' });
+          if (!listingState.type) errors.push({ field: 'type', msg: 'Please select a bike type.' });
+          if (!listingState.brand.trim()) errors.push({ field: 'brand', msg: 'Brand is required.' });
+          if (!listingState.description.trim()) errors.push({ field: 'description', msg: 'Please enter a short description.' });
+        }
+        if (step === 2) {
+          if (!listingState.photos || listingState.photos.length === 0) {
+            errors.push({ field: 'photos', msg: 'Please upload at least 1 photo of your bike.' });
+          }
+        }
+        if (step === 3) {
+          if (!listingState.condition) errors.push({ field: 'condition', msg: 'Bike condition is required.' });
+        }
+        if (step === 4) {
+          var val = Number(listingState.estimatedValue);
+          var hourly = Number(listingState.hourlyRate);
+          var dayRate = Number(listingState.dayHireRate);
+          if (!listingState.estimatedValue || isNaN(val) || val <= 0) {
+            errors.push({ field: 'estimatedValue', msg: 'Estimated bike value must be a positive AUD amount.' });
+          }
+          if (!listingState.hourlyRate || isNaN(hourly) || hourly <= 0) {
+            errors.push({ field: 'hourlyRate', msg: 'Hourly rental rate must be greater than $0 AUD.' });
+          }
+          if (listingState.offerDayHire && (!listingState.dayHireRate || isNaN(dayRate) || dayRate <= 0)) {
+            errors.push({ field: 'dayHireRate', msg: 'Day hire rate must be greater than $0 AUD when enabled.' });
+          }
+        }
+        if (step === 5) {
+          if (!listingState.suburb.trim()) errors.push({ field: 'suburb', msg: 'Pickup suburb is required.' });
+        }
+        return errors;
+      }
+
+      function clearFieldError(field) {
+        var el = document.getElementById('err-' + field);
+        if (el) {
+          el.textContent = '';
+          el.classList.add('hidden');
+        }
+      }
+
+      function hideValidationBanner() {
+        document.getElementById('validation-banner').classList.add('hidden');
+        var errs = document.querySelectorAll('.field-error');
+        for (var i = 0; i < errs.length; i++) {
+          if (errs[i].id !== 'photo-quota-warning') {
+            errs[i].textContent = '';
+            errs[i].classList.add('hidden');
+          }
+        }
+      }
+
+      function showValidationErrors(errors) {
+        hideValidationBanner();
+        var list = document.getElementById('validation-banner-list');
+        list.innerHTML = errors.map(function (e) {
+          return '<li>' + escapeHtml(e.msg) + '</li>';
+        }).join('');
+        document.getElementById('validation-banner').classList.remove('hidden');
+
+        errors.forEach(function (e) {
+          var el = document.getElementById('err-' + e.field);
+          if (el) {
+            el.textContent = e.msg;
+            el.classList.remove('hidden');
+          }
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // =========================================================================
+      // 6. STEP 1: FORM INPUTS & MODEL AUTOCOMPLETE
+      // =========================================================================
+      window.handleFieldInput = function (field, value) {
+        listingState[field] = value;
+        clearFieldError(field);
+        if (field === 'description') {
+          var cc = document.getElementById('desc-char-count');
+          if (cc) cc.textContent = value.length + ' characters';
+        }
+        persist();
+      };
+
+      window.handleModelInput = function (value) {
+        listingState.model = value;
+        window.searchBikeModels(value);
+        persist();
+      };
+
+      window.searchBikeModels = function (query) {
+        var box = document.getElementById('bike-model-suggestions');
+        if (!box) return;
+        var text = (query || '').trim().toLowerCase();
+        var matches = text
+          ? BIKE_MODELS.filter(function (m) { return m.toLowerCase().indexOf(text) !== -1; })
+          : BIKE_MODELS.slice(0, 12);
+
+        if (matches.length === 0) {
+          box.classList.add('hidden');
+          box.innerHTML = '';
+          return;
+        }
+        box.innerHTML = matches.map(function (name) {
+          return '<button type="button" class="dropdown-item" onclick="selectBikeModel(\'' + escapeHtml(name).replace(/'/g, "\\'") + '\')">' + escapeHtml(name) + '</button>';
+        }).join('');
+        box.classList.remove('hidden');
+      };
+
+      window.selectBikeModel = function (name) {
+        listingState.model = name;
+        document.getElementById('input-model').value = name;
+        document.getElementById('bike-model-suggestions').classList.add('hidden');
+        persist();
+      };
+
+      // =========================================================================
+      // 7. STEP 2: PHOTO UPLOADS (Drag & Drop, Grid, Primary Selection)
+      // =========================================================================
+      function setupDropzone() {
+        var dz = document.getElementById('dropzone');
+        if (!dz) return;
+        ['dragenter', 'dragover'].forEach(function (ev) {
+          dz.addEventListener(ev, function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            dz.classList.add('dragover');
+          });
+        });
+        ['dragleave', 'drop'].forEach(function (ev) {
+          dz.addEventListener(ev, function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            dz.classList.remove('dragover');
+          });
+        });
+        dz.addEventListener('drop', function (e) {
+          if (e.dataTransfer && e.dataTransfer.files) {
+            window.handlePhotoFiles(e.dataTransfer.files);
+          }
+        });
+      }
+
+      window.handlePhotoFiles = function (files) {
+        if (!files || files.length === 0) return;
+        clearFieldError('photos');
+        var allowed = ['image/jpeg', 'image/png', 'image/webp'];
+        var remaining = 8 - listingState.photos.length;
+        if (remaining <= 0) {
+          var err = document.getElementById('err-photos');
+          if (err) {
+            err.textContent = 'Maximum of 8 photos reached. Remove a photo to add another.';
+            err.classList.remove('hidden');
+          }
+          return;
+        }
+
+        var toProcess = Array.prototype.slice.call(files, 0, remaining);
+        toProcess.forEach(function (file) {
+          if (allowed.indexOf(file.type) === -1) return;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            listingState.photos.push({
+              id: 'ph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+              name: file.name,
+              dataUrl: ev.target.result,
+              isPrimary: listingState.photos.length === 0
+            });
+            renderPhotosGrid();
+            persist();
+          };
+          reader.readAsDataURL(file);
+        });
+        document.getElementById('photo-file-input').value = '';
+      };
+
+      function renderPhotosGrid() {
+        var grid = document.getElementById('photos-grid');
+        var badge = document.getElementById('photo-counter-badge');
+        if (badge) badge.textContent = listingState.photos.length + ' / 8 photos uploaded';
+        if (!grid) return;
+
+        grid.innerHTML = listingState.photos.map(function (photo) {
+          return (
+            '<div class="photo-card' + (photo.isPrimary ? ' primary' : '') + '">' +
+              (photo.isPrimary ? '<span class="primary-badge">Primary</span>' : '') +
+              '<button type="button" class="remove-photo-btn" onclick="removePhoto(\'' + photo.id + '\')" aria-label="Remove photo">&times;</button>' +
+              '<div class="photo-thumb"><img src="' + photo.dataUrl + '" alt="' + escapeHtml(photo.name) + '" /></div>' +
+              '<div class="photo-card-footer">' +
+                (photo.isPrimary
+                  ? '<p class="primary-label">&#9733; Cover photo</p>'
+                  : '<button type="button" class="set-primary-btn" onclick="setPrimaryPhoto(\'' + photo.id + '\')">Set as primary</button>') +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      window.removePhoto = function (id) {
+        var idx = listingState.photos.findIndex(function (p) { return p.id === id; });
+        if (idx === -1) return;
+        var wasPrimary = listingState.photos[idx].isPrimary;
+        listingState.photos.splice(idx, 1);
+        if (wasPrimary && listingState.photos.length > 0) {
+          listingState.photos[0].isPrimary = true;
+        }
+        renderPhotosGrid();
+        persist();
+      };
+
+      window.setPrimaryPhoto = function (id) {
+        listingState.photos.forEach(function (p) {
+          p.isPrimary = (p.id === id);
+        });
+        renderPhotosGrid();
+        persist();
+      };
+
+      // =========================================================================
+      // 8. STEP 3: ACCESSORIES & STEP 5 SUBURB AUTOCOMPLETE / MAP PREVIEW
+      // =========================================================================
+      function renderAccessories() {
+        var container = document.getElementById('accessories-container');
+        if (!container) return;
+        container.innerHTML = ACCESSORY_OPTIONS.map(function (acc) {
+          var checked = listingState.accessories.indexOf(acc) !== -1;
+          return (
+            '<label class="check-card' + (checked ? ' checked' : '') + '">' +
+              '<input type="checkbox"' + (checked ? ' checked' : '') + ' onchange="toggleAccessory(\'' + acc + '\')" />' +
+              '<span>' + escapeHtml(acc) + '</span>' +
+            '</label>'
+          );
+        }).join('');
+      }
+
+      window.toggleAccessory = function (acc) {
+        var idx = listingState.accessories.indexOf(acc);
+        if (idx === -1) listingState.accessories.push(acc);
+        else listingState.accessories.splice(idx, 1);
+        renderAccessories();
+        persist();
+      };
+
+      window.searchSuburbs = function (query) {
+        listingState.suburb = query;
+        clearFieldError('suburb');
+        updateMapPreview();
+        persist();
+
+        var box = document.getElementById('suburb-suggestions');
+        if (!box) return;
+        var text = (query || '').trim().toLowerCase();
+        var matches = text
+          ? NSW_SUBURBS.filter(function (s) { return s.toLowerCase().indexOf(text) !== -1; })
+          : NSW_SUBURBS.slice(0, 10);
+
+        if (matches.length === 0) {
+          box.classList.add('hidden');
+          box.innerHTML = '';
+          return;
+        }
+        box.innerHTML = matches.map(function (name) {
+          return '<button type="button" class="dropdown-item" onclick="selectSuburb(\'' + escapeHtml(name).replace(/'/g, "\\'") + '\')">' + escapeHtml(name) + '</button>';
+        }).join('');
+        box.classList.remove('hidden');
+      };
+
+      window.selectSuburb = function (name) {
+        listingState.suburb = name;
+        document.getElementById('input-suburb').value = name;
+        document.getElementById('suburb-suggestions').classList.add('hidden');
+        clearFieldError('suburb');
+        updateMapPreview();
+        persist();
+      };
+
+      function updateMapPreview() {
+        var label = listingState.suburb && listingState.suburb.trim()
+          ? listingState.suburb.trim() + ', NSW'
+          : 'Sydney Area, NSW';
+        var svgText = document.getElementById('svg-suburb-label');
+        var footerLabel = document.getElementById('map-label');
+        if (svgText) svgText.textContent = label;
+        if (footerLabel) footerLabel.textContent = label;
+      }
+
+      // =========================================================================
+      // 9. STEP 4: VALUE RECOMMENDATION & HOURLY / DAY HIRE CALCULATOR
+      // =========================================================================
+      function calculateRecommendedRates(value) {
+        var v = Number(value);
+        if (!v || isNaN(v) || v <= 0) return null;
+        // ~0.65% of value per hour, sensibly capped between $5 and $50/hr
+        var recHourly = Math.round(v * 0.0065);
+        recHourly = Math.max(5, Math.min(50, recHourly));
+        // Day hire ~4.5x hourly rate
+        var recDay = Math.round(recHourly * 4.5);
+        return { hourly: recHourly, day: recDay };
+      }
+
+      window.applyRecommendedRates = function () {
+        var rec = calculateRecommendedRates(listingState.estimatedValue);
+        if (!rec) return;
+        listingState.hourlyRate = String(rec.hourly);
+        document.getElementById('input-hourly-price').value = rec.hourly;
+        clearFieldError('hourlyRate');
+
+        listingState.offerDayHire = true;
+        listingState.dayHireRate = String(rec.day);
+        document.getElementById('toggle-day-hire').checked = true;
+        document.getElementById('day-hire-group').classList.remove('hidden');
+        document.getElementById('input-day-hire-price').value = rec.day;
+        clearFieldError('dayHireRate');
+
+        window.updatePricingSummary();
+        persist();
+      };
+
+      window.handleDayHireToggle = function (checked) {
+        listingState.offerDayHire = Boolean(checked);
+        document.getElementById('day-hire-group').classList.toggle('hidden', !checked);
+        if (!checked) {
+          clearFieldError('dayHireRate');
+          if (calcMode === 'day') {
+            window.setCalcMode('hourly');
+            return;
+          }
+        }
+        window.updatePricingSummary();
+        persist();
+      };
+
+      window.setCalcMode = function (mode) {
+        calcMode = (mode === 'day' && listingState.offerDayHire) ? 'day' : 'hourly';
+        document.getElementById('calc-tab-hourly').classList.toggle('active', calcMode === 'hourly');
+        document.getElementById('calc-tab-day').classList.toggle('active', calcMode === 'day');
+        document.getElementById('calc-hours-wrap').classList.toggle('hidden', calcMode === 'day');
+        document.getElementById('calc-day-note').classList.toggle('hidden', calcMode !== 'day');
+        window.updatePricingSummary();
+      };
+
+      window.handlePricingInput = function (field, value) {
+        listingState[field] = value;
+        clearFieldError(field);
+        window.updatePricingSummary();
+        persist();
+      };
+
+      window.updatePricingSummary = function () {
+        var estValue = Math.max(0, Number(listingState.estimatedValue) || 0);
+        var hourly = Math.max(0, Number(listingState.hourlyRate) || 0);
+        var dayRate = Math.max(0, Number(listingState.dayHireRate) || 0);
+        var hours = Number(document.getElementById('calc-hours-slider').value) || 4;
+
+        var recCard = document.getElementById('recommend-card');
+        var rec = calculateRecommendedRates(estValue);
+        if (rec) {
+          document.getElementById('rec-hourly-text').textContent = '$' + rec.hourly + '/hr';
+          document.getElementById('rec-day-text').textContent = '$' + rec.day + '/day';
+          recCard.classList.remove('hidden');
+        } else {
+          recCard.classList.add('hidden');
+        }
+
+        var dayTab = document.getElementById('calc-tab-day');
+        dayTab.disabled = !listingState.offerDayHire;
+        dayTab.style.opacity = listingState.offerDayHire ? '1' : '0.45';
+        dayTab.style.cursor = listingState.offerDayHire ? 'pointer' : 'not-allowed';
+
+        document.getElementById('calc-hours-label').textContent = hours + (hours === 1 ? ' hour' : ' hours');
+        document.getElementById('summary-bike-value').textContent = '$' + estValue.toLocaleString('en-AU');
+
+        if (calcMode === 'day' && listingState.offerDayHire) {
+          document.getElementById('summary-primary-rate').textContent = '$' + dayRate.toFixed(0);
+          document.getElementById('summary-primary-unit').textContent = 'AUD / day';
+          document.getElementById('summary-calc-desc').textContent = '1-day hire preview';
+          document.getElementById('summary-subtotal').textContent = '$' + dayRate.toFixed(2);
+          document.getElementById('summary-total').textContent = '$' + dayRate.toFixed(2) + ' AUD';
+          document.getElementById('summary-note').textContent = 'Single day hire only. Multi-day and weekly rentals are disabled.';
+        } else {
+          var total = hourly * hours;
+          document.getElementById('summary-primary-rate').textContent = '$' + hourly.toFixed(0);
+          document.getElementById('summary-primary-unit').textContent = 'AUD / hr';
+          document.getElementById('summary-calc-desc').textContent = 'Hourly preview (' + hours + (hours === 1 ? ' hr)' : ' hrs)');
+          document.getElementById('summary-subtotal').textContent = '$' + total.toFixed(2);
+          document.getElementById('summary-total').textContent = '$' + total.toFixed(2) + ' AUD';
+          document.getElementById('summary-note').textContent = listingState.offerDayHire
+            ? 'Optional 1-day hire enabled at $' + dayRate.toFixed(0) + ' AUD/day.'
+            : 'Hourly rentals only (1–8 hrs). Enable 1-Day Hire above if desired.';
+        }
+      };
+
+      // =========================================================================
+      // 10. STEP 5: AVAILABLE DAYS & CALENDAR
+      // =========================================================================
+      function renderAvailableDays() {
+        var container = document.getElementById('available-days-container');
+        container.innerHTML = DAY_OPTIONS.map(function (day) {
+          var active = listingState.availableDays.indexOf(day) !== -1;
+          return (
+            '<label class="day-chip' + (active ? ' active' : '') + '">' +
+              '<input type="checkbox"' + (active ? ' checked' : '') + ' onchange="toggleAvailableDay(\'' + day + '\')" />' +
+              day +
+            '</label>'
+          );
+        }).join('');
+      }
+
+      window.toggleAvailableDay = function (day) {
+        var idx = listingState.availableDays.indexOf(day);
+        if (idx === -1) listingState.availableDays.push(day);
+        else listingState.availableDays.splice(idx, 1);
+        renderAvailableDays();
+        persist();
+      };
+
+      window.changeCalendarMonth = function (delta) {
+        calMonth += delta;
+        if (calMonth < 0) { calMonth = 11; calYear--; }
+        if (calMonth > 11) { calMonth = 0; calYear++; }
+        renderCalendar();
+      };
+
+      window.toggleUnavailableDate = function (iso) {
+        var idx = listingState.unavailableDates.indexOf(iso);
+        if (idx === -1) listingState.unavailableDates.push(iso);
+        else listingState.unavailableDates.splice(idx, 1);
+        renderCalendar();
+        persist();
+      };
+
+      function renderCalendar() {
+        var monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+        document.getElementById('calendar-month-label').textContent = monthNames[calMonth] + ' ' + calYear;
+        var count = listingState.unavailableDates.length;
+        document.getElementById('blocked-dates-count').textContent = count + (count === 1 ? ' date blocked' : ' dates blocked');
+
+        var firstDay = new Date(calYear, calMonth, 1).getDay();
+        var daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+        var html = '';
+        for (var i = 0; i < firstDay; i++) {
+          html += '<div></div>';
+        }
+        for (var d = 1; d <= daysInMonth; d++) {
+          var iso = calYear + '-' + String(calMonth + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+          var blocked = listingState.unavailableDates.indexOf(iso) !== -1;
+          html += '<button type="button" class="cal-day' + (blocked ? ' blocked' : '') + '" onclick="toggleUnavailableDate(\'' + iso + '\')">' + d + '</button>';
+        }
+        document.getElementById('calendar-grid').innerHTML = html;
+      }
+
+      // =========================================================================
+      // 11. STEP 6: REVIEW & PUBLISH
+      // =========================================================================
+      function renderReviewStep() {
+        var primary = listingState.photos.find(function (p) { return p.isPrimary; }) || listingState.photos[0];
+        var extras = listingState.photos.filter(function (p) { return p !== primary; });
+
+        var photosHtml = primary
+          ? '<div class="review-photos">' +
+              '<div class="review-main-photo"><img src="' + primary.dataUrl + '" alt="Main bike photo" /></div>' +
+              '<div class="review-extra-photos">' +
+                extras.slice(0, 4).map(function (p) { return '<img src="' + p.dataUrl + '" alt="Additional photo" />'; }).join('') +
+                (extras.length === 0 ? '<div style="grid-column:span 2; display:flex; align-items:center; justify-content:center; font-size:12px; color:#64748B; background:#F8FAFC; border:1px dashed #CBD5E1; border-radius:8px; padding:16px;">No extra photos</div>' : '') +
+              '</div>' +
+            '</div>'
+          : '<p style="margin:0; color:#DC2626; font-size:13px;">No photos uploaded yet.</p>';
+
+        var accessoriesHtml = listingState.accessories.length > 0
+          ? '<div class="tag-list">' + listingState.accessories.map(function (a) { return '<span class="tag">' + escapeHtml(a) + '</span>'; }).join('') + '</div>'
+          : '<span style="font-size:13px; color:#64748B;">None listed</span>';
+
+        document.getElementById('review-content').innerHTML =
+          '<div class="review-section">' +
+            '<div class="review-header"><h3>Photos (' + listingState.photos.length + ')</h3><button type="button" class="edit-link" onclick="goToStep(2)">Edit</button></div>' +
+            photosHtml +
+          '</div>' +
+
+          '<div class="review-section">' +
+            '<div class="review-header"><h3>Bike Details</h3><button type="button" class="edit-link" onclick="goToStep(1)">Edit</button></div>' +
+            '<div style="font-size:18px; font-weight:800;">' + escapeHtml(listingState.title || 'Untitled listing') + '</div>' +
+            '<div style="font-size:13px; color:#64748B; margin-top:2px;">' + escapeHtml(listingState.type || '—') + ' &bull; ' + escapeHtml(listingState.brand || '—') + (listingState.model ? ' &bull; ' + escapeHtml(listingState.model) : '') + '</div>' +
+            '<p style="margin:10px 0 0; font-size:14px; color:#334155; white-space:pre-line;">' + escapeHtml(listingState.description || 'No description provided.') + '</p>' +
+          '</div>' +
+
+          '<div class="review-section">' +
+            '<div class="review-header"><h3>Specifications &amp; Accessories</h3><button type="button" class="edit-link" onclick="goToStep(3)">Edit</button></div>' +
+            '<div class="grid-2" style="font-size:14px;">' +
+              '<div><span style="display:block; font-size:12px; color:#64748B;">Condition</span><strong>' + escapeHtml(listingState.condition || '—') + '</strong></div>' +
+              '<div><span style="display:block; font-size:12px; color:#64748B;">Suitable Rider Height</span><strong>' + escapeHtml(listingState.riderHeight || 'Not specified') + '</strong></div>' +
+            '</div>' +
+            '<div style="margin-top:12px; padding-top:10px; border-top:1px solid #E2E8F0;">' +
+              '<span style="display:block; font-size:12px; color:#64748B;">Included Accessories</span>' +
+              accessoriesHtml +
+            '</div>' +
+          '</div>' +
+
+          '<div class="grid-2">' +
+            '<div class="review-section" style="margin-bottom:0;">' +
+              '<div class="review-header"><h3>Pricing</h3><button type="button" class="edit-link" onclick="goToStep(4)">Edit</button></div>' +
+              '<div style="font-size:22px; font-weight:800;">$' + escapeHtml(listingState.hourlyRate || 0) + ' <span style="font-size:13px; font-weight:500; color:#64748B;">AUD / hour</span></div>' +
+              '<div style="font-size:12px; color:#64748B; margin-top:4px;">Day hire: ' + (listingState.offerDayHire ? '$' + escapeHtml(listingState.dayHireRate || 0) + ' AUD/day' : 'Not offered') + '</div>' +
+              '<div style="font-size:12px; color:#64748B; margin-top:2px;">Estimated bike value: $' + Number(listingState.estimatedValue || 0).toLocaleString('en-AU') + ' AUD</div>' +
+            '</div>' +
+
+            '<div class="review-section" style="margin-bottom:0;">' +
+              '<div class="review-header"><h3>Location &amp; Availability</h3><button type="button" class="edit-link" onclick="goToStep(5)">Edit</button></div>' +
+              '<div style="font-size:15px; font-weight:700;">' + escapeHtml(listingState.suburb || '—') + '</div>' +
+              '<div style="font-size:12px; color:#64748B; margin-top:4px;">Available: ' + escapeHtml(listingState.availableDays.join(', ') || 'None') + '</div>' +
+              '<div style="font-size:12px; color:#64748B; margin-top:2px;">' + listingState.unavailableDates.length + ' specific date(s) marked unavailable</div>' +
+            '</div>' +
+          '</div>';
+      }
+
+     window.publishListing = async function () {
+        var allErrors = [];
+        for (var s = 1; s <= 5; s++) {
+          var errs = validateStep(s);
+          errs.forEach(function (e) {
+            allErrors.push({ field: e.field, msg: 'Step ' + s + ': ' + e.msg });
+          });
+        }
+        if (allErrors.length > 0) {
+          showValidationErrors(allErrors);
+          return;
+        }
+
+        // Ensure the user is logged in before publishing (guests get prompted here)
+        var loggedIn = await isUserLoggedIn();
+        if (!loggedIn) {
+          openAuthGateModal();
+          return;
+        }
+
+        await finalizePublish();
+      };
+
+      // =========================================================================
+      // 12. AUTH GATE (Checks login state before final publish)
+      // =========================================================================
+      var AUTH_SESSION_KEY = 'bykd_demo_user';
+      var authGateMode = 'login';
+
+      async function isUserLoggedIn() {
+        if (supabaseClient) {
+          var res = await supabaseClient.auth.getSession();
+          return Boolean(res.data && res.data.session);
+        }
+        try {
+          return Boolean(window.localStorage.getItem(AUTH_SESSION_KEY));
+        } catch (err) {
+          return Boolean(memoryFallback[AUTH_SESSION_KEY]);
+        }
+      }
+
+      function openAuthGateModal() {
+        document.getElementById('auth-gate-error').classList.add('hidden');
+        document.getElementById('auth-gate-modal').classList.remove('hidden');
+      }
+
+      window.closeAuthGateModal = function () {
+        document.getElementById('auth-gate-modal').classList.add('hidden');
+      };
+
+      window.setAuthGateMode = function (mode) {
+        authGateMode = mode;
+        document.getElementById('auth-tab-login').classList.toggle('active', mode === 'login');
+        document.getElementById('auth-tab-signup').classList.toggle('active', mode === 'signup');
+        document.getElementById('auth-gate-submit').textContent =
+          mode === 'login' ? 'Log in & Publish' : 'Create Account & Publish';
+      };
+
+      window.handleAuthGateSubmit = async function (event) {
+        event.preventDefault();
+        var email = document.getElementById('auth-gate-email').value.trim();
+        var password = document.getElementById('auth-gate-password').value;
+        var errEl = document.getElementById('auth-gate-error');
+        var submitBtn = document.getElementById('auth-gate-submit');
+
+        if (!email || password.length < 6) {
+          errEl.textContent = 'Please enter a valid email and a password of at least 6 characters.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        if (supabaseClient) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Signing in...';
+          errEl.classList.add('hidden');
+
+          var authRes = authGateMode === 'login'
+            ? await supabaseClient.auth.signInWithPassword({ email: email, password: password })
+            : await supabaseClient.auth.signUp({ email: email, password: password });
+
+          submitBtn.disabled = false;
+          window.setAuthGateMode(authGateMode);
+
+          if (authRes.error) {
+            errEl.textContent = authRes.error.message;
+            errEl.classList.remove('hidden');
+            return;
+          }
+
+          window.closeAuthGateModal();
+          await finalizePublish();
+          return;
+        }
+
+        // Local preview fallback when Supabase keys aren't set yet
+        var userRecord = JSON.stringify({ email: email, loggedInAt: new Date().toISOString() });
+        try {
+          window.localStorage.setItem(AUTH_SESSION_KEY, userRecord);
+        } catch (err) {
+          memoryFallback[AUTH_SESSION_KEY] = userRecord;
+        }
+
+        window.closeAuthGateModal();
+        await finalizePublish();
+      };
+
+      async function uploadPhotosToSupabase(userId) {
+        var urls = [];
+        for (var i = 0; i < listingState.photos.length; i++) {
+          var photo = listingState.photos[i];
+          if (!photo.dataUrl || photo.dataUrl.indexOf('http') === 0) {
+            if (photo.dataUrl) urls.push(photo.dataUrl);
+            continue;
+          }
+          var blob = await (await fetch(photo.dataUrl)).blob();
+          var ext = (photo.name && photo.name.split('.').pop()) || 'jpg';
+          var filePath = userId + '/' + Date.now() + '-' + i + '.' + ext;
+
+          var up = await supabaseClient.storage
+            .from('bike-photos')
+            .upload(filePath, blob, { contentType: blob.type });
+
+          if (!up.error) {
+            var pub = supabaseClient.storage.from('bike-photos').getPublicUrl(filePath);
+            if (pub.data && pub.data.publicUrl) urls.push(pub.data.publicUrl);
+          }
+        }
+        return urls;
+      }
+
+      async function finalizePublish() {
+        var publishBtn = document.getElementById('btn-publish');
+
+        if (supabaseClient) {
+          if (publishBtn) {
+            publishBtn.disabled = true;
+            publishBtn.textContent = 'Publishing...';
+          }
+          try {
+            var sessionRes = await supabaseClient.auth.getSession();
+            var user = sessionRes.data && sessionRes.data.session && sessionRes.data.session.user;
+            if (!user) {
+              openAuthGateModal();
+              return;
+            }
+
+            var photoUrls = await uploadPhotosToSupabase(user.id);
+            var insertRes = await supabaseClient.from('bikes').insert([{
+              owner_id: user.id,
+              title: listingState.title,
+              category: listingState.type,
+              type: listingState.type,
+              brand: listingState.brand,
+              model: listingState.model || null,
+              description: listingState.description,
+              condition: listingState.condition,
+              rider_height: listingState.riderHeight || null,
+              accessories: listingState.accessories,
+              estimated_value: Number(listingState.estimatedValue),
+              price: Number(listingState.hourlyRate),
+              hourly_rate: Number(listingState.hourlyRate),
+              offer_day_hire: listingState.offerDayHire,
+              day_hire_rate: listingState.offerDayHire ? Number(listingState.dayHireRate) : null,
+              suburb: listingState.suburb,
+              available_days: listingState.availableDays,
+              unavailable_dates: listingState.unavailableDates,
+              image: photoUrls[0] || null,
+              photos: photoUrls
+            }]).select();
+
+            if (insertRes.error) throw insertRes.error;
+            ListingService.clearDraft();
+          } catch (err) {
+            showValidationErrors([{ field: 'title', msg: 'Could not publish to Supabase: ' + err.message }]);
+            return;
+          } finally {
+            if (publishBtn) {
+              publishBtn.disabled = false;
+              publishBtn.innerHTML = '&#10003; Publish Listing';
+            }
+          }
+        }
+
+        var saved = ListingService.publishPreview(listingState);
+        document.getElementById('confirmation-summary-pill').textContent =
+          saved.title + ' • $' + saved.hourlyRate + ' AUD/hr' +
+          (saved.offerDayHire ? ' ($' + saved.dayHireRate + ' day hire)' : '') +
+          ' • Est. value $' + Number(saved.estimatedValue || 0).toLocaleString('en-AU') +
+          ' • ' + saved.suburb;
+        window.goToStep('confirmation');
+      }
+
+      window.resetDraft = function () {
+        ListingService.clearDraft();
+        listingState = createDefaultState();
+        populateForm();
+        renderAccessories();
+        renderAvailableDays();
+        renderPhotosGrid();
+        renderCalendar();
+        window.updatePricingSummary();
+        updateMapPreview();
+        window.goToStep(1);
+      };
+
+      function populateForm() {
+        document.getElementById('input-title').value = listingState.title || '';
+        document.getElementById('input-type').value = listingState.type || '';
+        document.getElementById('input-brand').value = listingState.brand || '';
+        document.getElementById('input-model').value = listingState.model || '';
+        document.getElementById('input-description').value = listingState.description || '';
+        document.getElementById('desc-char-count').textContent = (listingState.description || '').length + ' characters';
+
+        document.getElementById('input-condition').value = listingState.condition || '';
+        document.getElementById('input-rider-height').value = listingState.riderHeight || '';
+
+        document.getElementById('input-bike-value').value = listingState.estimatedValue || '';
+        document.getElementById('input-hourly-price').value = listingState.hourlyRate || '';
+        document.getElementById('toggle-day-hire').checked = Boolean(listingState.offerDayHire);
+        document.getElementById('day-hire-group').classList.toggle('hidden', !listingState.offerDayHire);
+        document.getElementById('input-day-hire-price').value = listingState.dayHireRate || '';
+
+        document.getElementById('input-suburb').value = listingState.suburb || '';
+      }
+
+      function init() {
+        var saved = ListingService.loadDraft();
+        if (saved) listingState = saved;
+
+        setupDropzone();
+        populateForm();
+        renderAccessories();
+        renderAvailableDays();
+        renderPhotosGrid();
+        renderCalendar();
+        window.updatePricingSummary();
+        updateMapPreview();
+        window.goToStep(listingState.currentStep || 1);
+
+        document.addEventListener('click', function (e) {
+          if (!e.target.closest('#input-model') && !e.target.closest('#bike-model-suggestions')) {
+            document.getElementById('bike-model-suggestions').classList.add('hidden');
+          }
+          if (!e.target.closest('#input-suburb') && !e.target.closest('#suburb-suggestions')) {
+            document.getElementById('suburb-suggestions').classList.add('hidden');
+          }
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
