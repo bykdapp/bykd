@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BYKD — Peer-to-Peer Bicycle Marketplace</title>
+  <title>BYKD - Rent a bike now</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
 
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -17,6 +18,23 @@
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
+    /* Dark Charcoal & Blue filter for Google Maps iframe */
+iframe[src*="google.com/maps"] {
+  filter: invert(92%) hue-rotate(180deg) brightness(95%) contrast(95%) saturate(130%);
+}
+    /* Scroll Fade-In Animation */
+    .reveal-on-scroll {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.65s ease-out, transform 0.65s ease-out;
+      will-change: opacity, transform;
+    }
+
+    .reveal-on-scroll.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #FFFFFF;
@@ -37,13 +55,272 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #2563EB;
     }
+    /* Bottom Nav (Translucent Deep Blue Gradient floating pill) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 440px;
+      z-index: 40;
+      background: linear-gradient(
+        135deg,
+        rgba(30, 58, 138, 0.88) 0%,
+        rgba(37, 99, 235, 0.82) 100%
+      );
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      box-shadow:
+        0 12px 32px rgba(30, 58, 138, 0.32),
+        inset 0 1px 1px rgba(255, 255, 255, 0.35),
+        inset 0 -1px 1px rgba(15, 23, 42, 0.18);
+      padding: 4px;
+    }
+
+    .bottom-nav-inner {
+      width: 100%;
+      height: 56px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+
+    .nav-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      background: transparent;
+      border: none;
+      border-radius: 999px;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 11px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .nav-tab:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+    }
+
+    .nav-tab.active {
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.22);
+      box-shadow:
+        0 2px 10px rgba(15, 23, 42, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+/* Bottom Nav Inner Wrapper */
+.bottom-nav-inner {
+  position: relative;
+  width: 100%;
+  height: 56px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+/* Sliding frosted-glass pill indicator */
+.nav-pill-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 2px 10px rgba(15, 23, 42, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+  z-index: 0;
+  transition:
+    transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1),
+    width 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: transform, width;
+}
+
+.nav-tab {
+  position: relative;
+  z-index: 1;
+  transition:
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    color 0.2s ease,
+    background 0.2s ease;
+}
+
+.nav-tab:active {
+  transform: scale(0.88);
+}
+
+.nav-tab.active svg {
+  animation: navIconPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes navIconPop {
+  0%   { transform: scale(0.78); }
+  55%  { transform: scale(1.2) translateY(-2px); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+/* Subtle Map Road-Lines & Blue Pinpoint Background */
+.map-bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(37, 99, 235, 0.08) 0%, transparent 42%),
+    radial-gradient(circle at 88% 82%, rgba(29, 78, 216, 0.06) 0%, transparent 40%),
+    #F8FAFC;
+}
+
+.map-bg-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.map-pin-float {
+  transform-origin: center;
+  animation: pinFloat 5.5s ease-in-out infinite;
+}
+
+.map-pin-float.delay-1 { animation-delay: 1.4s; }
+.map-pin-float.delay-2 { animation-delay: 2.8s; }
+
+@keyframes pinFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+/* Softly blur & fade the road-line background into the hero section */
+.hero-section,
+section.hero {
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.35) 0%,
+    rgba(255, 255, 255, 0.72) 55%,
+    rgba(248, 250, 252, 0.25) 100%
+  ) !important;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border-bottom: none !important;
+}
+
+/* Bulletproof desktop + mobile clearance for the floating bottom nav */
+footer {
+  padding-bottom: 120px !important;
+}
+
+@media (min-width: 768px) {
+  footer {
+    padding-bottom: 110px !important;
+  }
+}
+
+/* Smooth mobile hamburger menu animation */
+#mobile-menu {
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  transform: translateY(-8px) scale(0.98);
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  border-top-color: transparent !important;
+  pointer-events: none;
+  transition:
+    max-height 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.25s ease,
+    transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+    padding 0.3s ease,
+    border-color 0.25s ease;
+}
+
+#mobile-menu.menu-open {
+  max-height: 220px;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  padding-top: 0.75rem !important;
+  padding-bottom: 0.75rem !important;
+  border-top-color: #E2E8F0 !important;
+  pointer-events: auto;
+}
+
+/* Staggered pop-in for the buttons inside */
+#mobile-menu .grid > * {
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+#mobile-menu.menu-open .grid > * {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+#mobile-menu.menu-open .grid > *:nth-child(2) {
+  transition-delay: 0.06s;
+}
+
   </style>
 
   <!-- Supabase JS Client via CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  
+  <!-- Mapbox GL JS -->
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.7.0/mapbox-gl.js"></script>
+<link href="https://api.mapbox.com/mapbox-gl-js/v3.7.0/mapbox-gl.css" rel="stylesheet" />
+
 </head>
 <body class="min-h-screen flex flex-col bg-white text-[#0F172A] antialiased">
+
+  <!-- Decorative Map Background (Road Lines & Blue Pinpoints) -->
+<div class="map-bg-layer" aria-hidden="true">
+  <svg class="map-bg-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+    <!-- Diagonal road lines -->
+    <g fill="none" stroke="#E2E8F0" stroke-linecap="round">
+      <!-- Major roads -->
+      <path d="M-80 260 L1520 -40" stroke-width="10" opacity="0.65" />
+      <path d="M-60 660 L1520 340" stroke-width="8" opacity="0.55" />
+      <path d="M360 -80 L560 980" stroke-width="9" opacity="0.6" />
+      <path d="M1020 -80 L1240 980" stroke-width="9" opacity="0.55" />
+      <!-- Secondary streets -->
+      <path d="M-80 460 L1520 150" stroke-width="4" opacity="0.55" />
+      <path d="M-80 860 L1520 560" stroke-width="4" opacity="0.5" />
+      <path d="M120 -80 L300 980" stroke-width="4" opacity="0.5" />
+      <path d="M680 -80 L880 980" stroke-width="4" opacity="0.45" />
+      <path d="M1260 -80 L1460 980" stroke-width="4" opacity="0.45" />
+    </g>
+
+    <!-- Blue Pinpoint 1 (top-left) -->
+    <g class="map-pin-float" transform="translate(150, 175)">
+      <ellipse cx="0" cy="40" rx="10" ry="3.5" fill="rgba(37,99,235,0.16)" />
+      <path d="M0 0 C-13 0 -22 10 -22 22 C-22 36 0 40 0 40 C0 40 22 36 22 22 C22 10 13 0 0 0 Z" fill="#2563EB" opacity="0.92" />
+      <circle cx="0" cy="20" r="7" fill="#FFFFFF" />
+    </g>
+
+    <!-- Blue Pinpoint 2 (bottom-left) -->
+    <g class="map-pin-float delay-1" transform="translate(310, 740)">
+      <ellipse cx="0" cy="36" rx="9" ry="3" fill="rgba(37,99,235,0.15)" />
+      <path d="M0 0 C-11 0 -19 9 -19 19 C-19 32 0 36 0 36 C0 36 19 32 19 19 C19 9 11 0 0 0 Z" fill="#1D4ED8" opacity="0.9" />
+      <circle cx="0" cy="18" r="6" fill="#FFFFFF" />
+    </g>
+
+    <!-- Blue Pinpoint 3 (right) -->
+    <g class="map-pin-float delay-2" transform="translate(1260, 290)">
+      <ellipse cx="0" cy="36" rx="9" ry="3" fill="rgba(37,99,235,0.15)" />
+      <path d="M0 0 C-11 0 -19 9 -19 19 C-19 32 0 36 0 36 C0 36 19 32 19 19 C19 9 11 0 0 0 Z" fill="#2563EB" opacity="0.88" />
+      <circle cx="0" cy="18" r="6" fill="#FFFFFF" />
+    </g>
+  </svg>
+</div>
 
   <!-- MOBILE-APP WELCOME / LOGIN SCREEN (Shown by default) -->
   <section id="login-screen" class="fixed inset-0 z-[1000] bg-gradient-to-b from-[#EFF6FF] via-white to-[#F8FAFC] flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
@@ -131,9 +408,7 @@
           <button onclick="showLoginScreen()" class="text-sm font-medium text-[#64748B] hover:text-[#0F172A] px-3 py-2 rounded-lg border border-[#E2E8F0] hover:bg-[#F8FAFC] transition-colors">
             Log out
           </button>
-          <a href="list-bike.html" class="bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold px-4 py-2 rounded-full">
-  List Your Bike
-</a>
+          
         </div>
 
         <!-- Mobile Menu Toggle -->
@@ -143,7 +418,7 @@
       </div>
 
 <!-- Mobile Menu -->
-<div id="mobile-menu" class="hidden md:hidden border-t border-[#E2E8F0] bg-white px-4 py-3">
+<div id="mobile-menu" class=" md:hidden border-t border-[#E2E8F0] bg-white px-4 py-3">
   <div class="grid grid-cols-2 gap-3">
     <button onclick="window.location.href='account.html'" class="w-full text-center bg-white border border-[#CBD5E1] text-[#0F172A] hover:bg-[#F1F5F9] text-sm font-semibold px-4 py-2.5 rounded-full transition-colors">
       Account
@@ -158,14 +433,14 @@
     <!-- VIEW 1: LANDING PAGE -->
     <main id="view-home" class="flex-1 pb-20 md:pb-0">
       <!-- Hero Section -->
-      <section class="relative overflow-hidden bg-gradient-to-b from-[#EFF6FF]/60 via-white to-white border-b border-[#E2E8F0]">
+      <section class="relative overflow-hidden bg-gradient-to-b from-[#EFF6FF]/40 via-white/30 to-transparent backdrop-blur-[2px]">
         <div class="pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 w-[780px] h-[420px] rounded-full bg-[#2563EB]/10 blur-[100px]"></div>
 
         <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-20 lg:pt-24 lg:pb-28 text-center">
           <div class="space-y-6 flex flex-col items-center">
             <div class="inline-flex items-center gap-2 bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] px-3.5 py-1.5 rounded-full text-xs font-semibold">
               <span class="w-2 h-2 rounded-full bg-[#2563EB] animate-pulse"></span>
-              Now live across Sydney, Australia
+              Now Live In Sydney
             </div>
 
             <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#0F172A] leading-[1.08] max-w-3xl">
@@ -228,7 +503,7 @@
       </section>
 
       <!-- Live Nearby Bikes Map (Keyless Google Maps Embed) -->
-      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-4">
+      <section class="reveal-on-scroll max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-4">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
           <div>
             <div class="flex flex-wrap items-center gap-2 mb-3">
@@ -258,15 +533,7 @@
 
         <!-- Google Maps Iframe Card -->
         <div class="relative w-full h-[420px] md:h-[480px] rounded-3xl overflow-hidden border border-[#E2E8F0] shadow-lg bg-[#F1F5F9]">
-          <iframe
-            id="home-google-map"
-            title="BYKD Nearby Bikes Map"
-            src="https://maps.google.com/maps?q=-33.8688,151.2093&z=13&output=embed"
-            class="w-full h-full border-0"
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade"
-            allowfullscreen
-          ></iframe>
+          <div id="mapbox-map" class="w-full h-full"></div>
         </div>
 
         <!-- Interactive Bike Quick-Select Pills -->
@@ -274,7 +541,7 @@
       </section>
 
       <!-- Popular Categories -->
-      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+      <section class="reveal-on-scroll max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
             <h2 class="text-3xl font-bold tracking-tight text-[#0F172A]">Popular bike categories</h2>
@@ -289,8 +556,8 @@
       </section>
 
       <!-- How It Works -->
-      <section id="how-it-works" class="bg-[#F8FAFC] border-y border-[#E2E8F0] py-20">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section class="relative bg-white/30 backdrop-blur-[2px]">
+        <div class="reveal-on-scroll max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="text-center max-w-2xl mx-auto mb-14">
             <h2 class="text-3xl font-bold tracking-tight text-[#0F172A]">How BYKD works</h2>
             <p class="text-[#334155] mt-3">Getting on two wheels takes less than two minutes. No docking stations, no app clutter.</p>
@@ -326,7 +593,7 @@
 
       <!-- Explore Section -->
       <section id="explore" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-        <div class="mb-10">
+        <div class="reveal-on-scroll mb-10">
           <h2 class="text-3xl font-bold tracking-tight text-[#0F172A]">Explore Sydney by bike</h2>
           <p class="text-[#334155] mt-2 max-w-xl">Discover local cycling routes, beaches, and scenic destinations—or find a bike right near your holiday accommodation.</p>
         </div>
@@ -334,7 +601,7 @@
       </section>
 
       <!-- Become a Bike Owner -->
-      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+      <section class="reveal-on-scroll max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
         <div class="bg-[#0F172A] rounded-3xl overflow-hidden shadow-xl border border-[#1E293B] grid lg:grid-cols-12 items-center">
           <div class="lg:col-span-7 p-8 sm:p-12 lg:p-16 text-white space-y-6">
             <span class="inline-flex items-center gap-1.5 bg-[#2563EB]/20 text-[#93C5FD] border border-[#3B82F6]/30 text-xs font-semibold px-3 py-1 rounded-full">
@@ -359,23 +626,22 @@
       </section>
 
       <!-- Footer -->
-      <footer class="bg-white border-t border-slate-200 py-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
-          <div class="flex items-center gap-2">
-            <img src="logo.png" alt="BYKD Logo" class="h-8 w-auto object-contain mix-blend-multiply">
-            <span class="text-2xl font-black tracking-tight text-black">BYKD</span>
-          </div>
-          <div class="flex flex-wrap justify-center gap-6 text-sm text-[#334155] font-medium">
-            <button onclick="goToSection('how-it-works')" class="hover:text-[#2563EB]">About</button>
-            <button onclick="openAuthModal('signup')" class="hover:text-[#2563EB]">Contact</button>
-            <button onclick="goToSection('explore')" class="hover:text-[#2563EB]">Help Centre</button>
-            <button class="hover:text-[#2563EB]">Terms</button>
-            <button class="hover:text-[#2563EB]">Privacy</button>
-          </div>
-          <p class="text-xs text-[#64748B]">&copy; 2026 BYKD Australia. All rights reserved.</p>
-        </div>
-      </footer>
-    </main>
+     <footer class="relative bg-white/10 backdrop-blur-[2px] pt-8 pb-36">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+    <div class="flex items-center gap-2">
+      <img src="logo.png" alt="BYKD Logo" class="h-8 w-auto object-contain mix-blend-multiply">
+      <span class="text-2xl font-black tracking-tight text-black">BYKD</span>
+    </div>
+    <div class="flex flex-wrap justify-center gap-6 text-sm text-[#334155] font-medium">
+      <button onclick="goToSection('how-it-works')" class="hover:text-[#2563EB]">About</button>
+      <button onclick="openAuthModal('signup')" class="hover:text-[#2563EB]">Contact</button>
+      <button onclick="goToSection('explore')" class="hover:text-[#2563EB]">Help Centre</button>
+      <button class="hover:text-[#2563EB]">Terms</button>
+      <button class="hover:text-[#2563EB]">Privacy</button>
+    </div>
+    <p class="text-xs text-[#64748B]">&copy; 2026 BYKD Australia. All rights reserved.</p>
+  </div>
+</footer>
 
     <!-- VIEW 2: BIKE DISCOVERY MAP -->
     <main id="view-discover" class="hidden flex-1 flex flex-col h-[calc(100vh-64px)] overflow-hidden bg-white">
@@ -448,24 +714,6 @@
         </div>
       </div>
     </main>
-
-    <!-- STICKY MOBILE BOTTOM NAVIGATION BAR -->
-    <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 left-0 right-0 z-[500] bg-white/95 backdrop-blur-md border-t border-[#E2E8F0] shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
-      <div class="grid grid-cols-3 h-16 max-w-lg mx-auto px-2">
-        <button id="bottom-nav-home" onclick="switchView('home')" class="flex flex-col items-center justify-center gap-1 text-[#2563EB] transition-colors active:scale-95">
-          <i data-lucide="home" class="w-5 h-5"></i>
-          <span class="text-[11px] font-semibold">Home</span>
-        </button>
-        <button id="bottom-nav-discover" onclick="switchView('discover')" class="flex flex-col items-center justify-center gap-1 text-[#64748B] hover:text-[#0F172A] transition-colors active:scale-95">
-          <i data-lucide="compass" class="w-5 h-5"></i>
-          <span class="text-[11px] font-medium">Discover Bikes</span>
-        </button>
-        <button onclick="window.location.href='list-bike.html'" class="flex flex-col items-center justify-center gap-1 text-[#64748B] hover:text-[#0F172A] transition-colors active:scale-95">
-          <i data-lucide="plus-circle" class="w-5 h-5"></i>
-          <span class="text-[11px] font-medium">Add Bikes</span>
-        </button>
-      </div>
-    </nav>
 
   </div> <!-- /#main-app -->
 
@@ -633,13 +881,13 @@
     }
 
     function toggleMobileMenu(forceState) {
-      const menu = document.getElementById('mobile-menu');
-      if (typeof forceState === 'boolean') {
-        menu.classList.toggle('hidden', !forceState);
-      } else {
-        menu.classList.toggle('hidden');
-      }
-    }
+  const menu = document.getElementById('mobile-menu');
+  if (typeof forceState === 'boolean') {
+    menu.classList.toggle('menu-open', forceState);
+  } else {
+    menu.classList.toggle('menu-open');
+  }
+}
 
     function handleHeroSearch(event) {
       event.preventDefault();
@@ -1177,6 +1425,114 @@ useLocationForNewBike()
     // Initialize page on load
     renderHomeSections();
     if (window.lucide) lucide.createIcons();
+
+    
+
   </script>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <div class="bottom-nav-inner">
+      <div class="nav-pill-indicator" aria-hidden="true"></div>
+      <a href="index.html" class="nav-tab active">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Home</span>
+      </a>
+      <a href="list-bike.html" class="nav-tab">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span>Add Bikes</span>
+      </a>
+      <a href="account.html" class="nav-tab">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Account</span>
+      </a>
+    </div>
+  </nav>
+<script>
+    (function () {
+      var sections = document.querySelectorAll('.reveal-on-scroll');
+      if (!sections.length) return;
+
+      // Fallback for older browsers
+      if (!('IntersectionObserver' in window)) {
+        sections.forEach(function (el) { el.classList.add('is-visible'); });
+        return;
+      }
+
+      var observer = new IntersectionObserver(function (entries, obs) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target); // Fade in once and stay visible
+          }
+        });
+      }, {
+        threshold: 0.12, // Triggers when 12% of the section is visible
+        rootMargin: '0px 0px -40px 0px'
+      });
+
+      sections.forEach(function (el) { observer.observe(el); });
+    })();
+  </script>
+
+  <script>
+  mapboxgl.accessToken = 'pk.eyJ1IjoiYnlrZCIsImEiOiJjbXlhMXp4eTEwbnJ0MnhwYXVxMWZnbW1mIn0.lHO_asi2K8aI0FmbzwUyrg';
+
+  const map = new mapboxgl.Map({
+    container: 'mapbox-map',
+    style: 'mapbox://styles/mapbox/light-v11', // Clean white & light grey map
+    center: [151.2743, -33.8915], // Bondi Beach [lng, lat]
+    zoom: 15
+  });
+
+  // Add zoom & compass controls
+  map.addControl(new mapboxgl.NavigationControl(), 'top-right');
+
+  // Deep blue pin-drop marker for available bikes
+  new mapboxgl.Marker({ color: '#1D4ED8' })
+    .setLngLat([151.2738, -33.8938])
+    .setPopup(
+      new mapboxgl.Popup({ offset: 25 }).setHTML(
+        '<strong>Trek Marlin 6</strong><br>$8/hr &bull; Bondi Beach'
+      )
+    )
+    .addTo(map);
+</script>
+<script>
+  (function initBottomNavPill() {
+    var navInner = document.querySelector('.bottom-nav-inner');
+    var indicator = document.querySelector('.nav-pill-indicator');
+    var tabs = document.querySelectorAll('.bottom-nav .nav-tab');
+    if (!navInner || !indicator || !tabs.length) return;
+
+    function moveIndicator(target, instant) {
+      if (!target) return;
+      if (instant) indicator.style.transition = 'none';
+      indicator.style.width = target.offsetWidth + 'px';
+      indicator.style.transform = 'translateX(' + target.offsetLeft + 'px)';
+      if (instant) {
+        void indicator.offsetWidth; // Force reflow
+        indicator.style.transition = '';
+      }
+    }
+
+    var activeTab = document.querySelector('.bottom-nav .nav-tab.active') || tabs[0];
+    moveIndicator(activeTab, true);
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        tabs.forEach(function (t) { t.classList.remove('active'); });
+        tab.classList.add('active');
+        moveIndicator(tab, false);
+      });
+    });
+
+    window.addEventListener('resize', function () {
+      var current = document.querySelector('.bottom-nav .nav-tab.active') || tabs[0];
+      moveIndicator(current, true);
+    });
+  })();
+</script>
+
 </body>
 </html>
