@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BYKD – Account</title>
+  <!-- Supabase JS v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text: #0F172A;
+      --muted: #64748B;
+      --primary: #2563EB;
+      --primary-dark: #1D4ED8;
+      --primary-soft: #EFF6FF;
+      --primary-border: #BFDBFE;
+      --success: #16A34A;
+      --success-soft: #DCFCE7;
+      --success-text: #166534;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 12px 30px rgba(15, 23, 42, 0.12);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 84px;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+
+    .header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 16px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      object-fit: contain;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      padding: 2px;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .header-back {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+    }
+
+    .header-back:hover {
+      color: var(--text);
+      background: #F1F5F9;
+    }
+
+    /* Container */
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 20px 16px 32px;
+    }
+
+    /* Profile Header Card */
+    .profile-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      margin-bottom: 22px;
+    }
+
+    .profile-card:hover {
+      border-color: var(--primary-border);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);
+    }
+
+    .avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      flex-shrink: 0;
+      overflow: hidden;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 0 0 2px var(--primary-soft);
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .profile-name {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .profile-sub {
+      margin: 2px 0 6px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .badge-verified {
+      background: var(--success-soft);
+      color: var(--success-text);
+    }
+
+    .badge-unverified {
+      background: #F1F5F9;
+      color: var(--muted);
+    }
+
+    /* Menu Sections */
+    .section-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 20px 0 8px 6px;
+    }
+
+    .menu-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .menu-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      cursor: pointer;
+      color: var(--text);
+      font-family: inherit;
+      transition: background 0.12s;
+    }
+
+    .menu-row:last-child {
+      border-bottom: none;
+    }
+
+    .menu-row:hover {
+      background: #F8FAFC;
+    }
+
+    .menu-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .menu-icon.blue {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .menu-icon.slate {
+      background: #F1F5F9;
+      color: #334155;
+    }
+
+    .menu-icon.red {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .menu-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .menu-title {
+      display: block;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .menu-desc {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .chevron {
+      color: #94A3B8;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .menu-row.danger .menu-title {
+      color: var(--danger);
+    }
+
+    /* Sub-views (Edit Profile, My Listed Bikes, etc.) */
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-title {
+      margin: 0 0 4px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .panel-desc {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .input {
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      outline: none;
+    }
+
+    .input:focus {
+      background: var(--surface);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .input:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #F1F5F9;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #B91C1C;
+    }
+
+    .btn-danger-outline {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    .btn-danger-outline:hover:not(:disabled) {
+      background: #FEE2E2;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Avatar uploader */
+    .avatar-upload-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    /* Bike cards inside My Listed Bikes */
+    .bike-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bike-item {
+      display: flex;
+      gap: 14px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      align-items: center;
+    }
+
+    .bike-thumb {
+      width: 84px;
+      height: 84px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #F1F5F9;
+      flex-shrink: 0;
+    }
+
+    .bike-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .bike-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bike-sub {
+      margin: 2px 0 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .bike-price {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .bike-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .bike-actions .btn {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    /* Alerts & Toasts */
+    .alert {
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .alert-error {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: #991B1B;
+    }
+
+    .alert-success {
+      background: var(--success-soft);
+      border: 1px solid #BBF7D0;
+      color: var(--success-text);
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      max-width: 420px;
+      width: 100%;
+      padding: 24px;
+    }
+
+    /* Bottom Nav (matches homepage) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+
+    .bottom-nav-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      height: 62px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .nav-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .nav-tab.active {
+      color: var(--primary);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <img src="logo.png" alt="BYKD" class="brand-logo" onerror="this.style.display='none'" />
+        <span class="brand-title">BYKD</span>
+      </a>
+      <button id="header-back-btn" type="button" class="header-back hidden" onclick="showView('menu')">
+        &larr; Account
+      </button>
+      <a id="header-home-link" href="index.html" class="header-back">
+        &larr; Home
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Logged-Out Gate -->
+    <div id="signed-out-view" class="panel-card hidden" style="text-align:center; padding:40px 20px;">
+      <div class="avatar" style="margin:0 auto 14px;">?</div>
+      <h1 class="panel-title">Sign in to view your account</h1>
+      <p class="panel-desc">Manage your profile, listed bikes, bookings, and account settings.</p>
+      <a href="index.html" class="btn btn-primary">Go to Home &amp; Log In</a>
+    </div>
+
+    <!-- MAIN MENU VIEW (matches screenshot layout) -->
+    <section id="view-menu">
+      <div class="profile-card" onclick="openEditProfile()">
+        <div id="header-avatar" class="avatar">U</div>
+        <div class="profile-meta">
+          <h1 id="header-name" class="profile-name">Loading...</h1>
+          <p class="profile-sub">Personal profile</p>
+          <span id="header-verified-badge" class="badge badge-unverified">Unverified account</span>
+        </div>
+        <span class="chevron">&rsaquo;</span>
+      </div>
+
+      <p class="section-label">Your Activity</p>
+      <div class="menu-card">
+        <button type="button" class="menu-row" onclick="openPlaceholder('My bookings', 'Upcoming and previous rentals will appear here once bookings are enabled.')">
+          <span class="menu-icon blue">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </span>
+          <span class="menu-text">
+            <span class="menu-title">My bookings</span>
+            <span class="menu-desc">Upcoming and previous rentals</span>
+          </span>
+          <span class="chevron">&rsaquo;</span>
+        </button>
+
+        <button type="button" class="menu-row" onclick="openMyBikes()">
+          <span class="menu-icon blue">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"/></svg>
+          </span>
+          <span class="menu-text">
+            <span class="menu-title">My listed bikes</span>
+            <span class="menu-desc">Manage your bikes and listings</span>
+          </span>
+          <span class="chevron">&rsaquo;</span>
+        </button>
+
+        <button type="button" class="menu-row" onclick="openPlaceholder('Payments &amp; earnings', 'Connect your payout method and view rental income here in Phase 3.')">
+          <span class="menu-icon blue">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          </span>
+          <span class="menu-text">
+            <span class="menu-title">Payments &amp; earnings</span>
+            <span class="menu-desc">Payment methods and rental income</span>
+          </span>
+          <span class="chevron">&rsaquo;</span>
+        </button>
+
+        <button type="button" class="menu-row" onclick="openPlaceholder('Saved bikes', 'Your favourite bicycle listings will appear here in Phase 2.')">
+          <span class="menu-icon blue">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </span>
+          <span class="menu-text">
+            <span class="menu-title">Saved bikes</span>
+            <span class="menu-desc">Your favourite bicycle listings</span>
+          </span>
+          <span class="chevron">&rsaquo;</span>
+        </button>
+      </div>
+
+      <p class="section-label">Account</p>
+      <div class="menu-card">
+        <button type="button" class="menu-row" onclick="openEditProfile()">
+          <span class="menu-icon slate">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </span>
+          <span class="menu-text">
+            <span class="menu-title">Edit profile</span>
+            <span class="menu-desc">Name, photo, email and phone</span>
+          </span>
+          <span class="chevron">&rsaquo;</span>
+        </button>
+
+        <button type="button" class="menu-row" onclick="openPlaceholder('Verification &amp; security', 'Identity verification and password reset controls are coming in Phase 3.')">
+          <span class="menu-icon slate">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </span>
+          <span class="menu-text">
+            <span class="menu-title">Verification &amp; security</span>
+            <span class="menu-desc">Identity and account security</span>
+          </span>
+          <span class="chevron">&rsaquo;</span>
+        </button>
+
+        <button type="button" class="menu-row" onclick="openPlaceholder('Settings', 'Notifications, privacy, and app preferences will be available here soon.')">
+          <span class="menu-icon slate">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </span>
+          <span class="menu-text">
+            <span class="menu-title">Settings</span>
+            <span class="menu-desc">Notifications, privacy and preferences</span>
+          </span>
+          <span class="chevron">&rsaquo;</span>
+        </button>
+
+        <button type="button" class="menu-row" onclick="openPlaceholder('Help &amp; support', 'Need help with a booking or listing? Email support@bykd.com.au')">
+          <span class="menu-icon slate">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </span>
+          <span class="menu-text">
+            <span class="menu-title">Help &amp; support</span>
+            <span class="menu-desc">FAQs and contact support</span>
+          </span>
+          <span class="chevron">&rsaquo;</span>
+        </button>
+      </div>
+
+      <p class="section-label">Session &amp; Danger Zone</p>
+      <div class="menu-card">
+        <button type="button" class="menu-row" onclick="handleLogout()">
+          <span class="menu-icon slate">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </span>
+          <span class="menu-text">
+            <span class="menu-title">Log out</span>
+            <span class="menu-desc">Sign out of your account on this device</span>
+          </span>
+          <span class="chevron">&rsaquo;</span>
+        </button>
+
+        <button type="button" class="menu-row danger" onclick="openDeleteModal()">
+          <span class="menu-icon red">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          </span>
+          <span class="menu-text">
+            <span class="menu-title">Delete account</span>
+            <span class="menu-desc">Permanently remove your profile and listings</span>
+          </span>
+          <span class="chevron">&rsaquo;</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- EDIT PROFILE VIEW -->
+    <section id="view-edit-profile" class="panel-card hidden">
+      <h2 class="panel-title">Edit profile</h2>
+      <p class="panel-desc">Update your name, phone number, and profile photo.</p>
+      <div id="profile-alert" class="alert hidden"></div>
+
+      <form class="form-stack" onsubmit="saveProfile(event)">
+        <div class="avatar-upload-row">
+          <div id="edit-avatar-preview" class="avatar">U</div>
+          <div>
+            <label class="btn btn-secondary" style="padding:7px 12px; font-size:12px;">
+              Upload new photo
+              <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="handleAvatarFile(this.files[0])" />
+            </label>
+            <p style="margin:6px 0 0; font-size:11px; color:var(--muted);">JPG, PNG or WEBP. Stored in Supabase Storage.</p>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label" for="prof-name">Full Name</label>
+          <input id="prof-name" class="input" type="text" placeholder="e.g. Jack Smith" required />
+        </div>
+
+        <div>
+          <label class="field-label" for="prof-email">Email</label>
+          <input id="prof-email" class="input" type="email" disabled />
+        </div>
+
+        <div>
+          <label class="field-label" for="prof-phone">Phone Number</label>
+          <input id="prof-phone" class="input" type="tel" placeholder="e.g. 0412 345 678" />
+        </div>
+
+        <div style="display:flex; gap:10px; margin-top:6px;">
+          <button type="submit" id="save-profile-btn" class="btn btn-primary" style="flex:1;">Save changes</button>
+          <button type="button" class="btn btn-secondary" onclick="showView('menu')">Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- MY LISTED BIKES VIEW -->
+    <section id="view-my-bikes" class="panel-card hidden">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px;">
+        <div>
+          <h2 class="panel-title">My listed bikes</h2>
+          <p class="panel-desc" style="margin-bottom:0;">Manage the bikes you've published on BYKD.</p>
+        </div>
+        <a href="list-bike.html" class="btn btn-primary" style="padding:8px 14px; font-size:13px;">+ Add bike</a>
+      </div>
+
+      <div id="bikes-alert" class="alert hidden"></div>
+      <div id="my-bikes-container" class="bike-list">
+        <div class="empty-state">Loading your bikes...</div>
+      </div>
+    </section>
+
+    <!-- GENERIC PLACEHOLDER VIEW (for Phase 2/3 items) -->
+    <section id="view-placeholder" class="panel-card hidden">
+      <h2 id="placeholder-title" class="panel-title">Coming soon</h2>
+      <p id="placeholder-desc" class="panel-desc" style="margin-bottom:18px;"></p>
+      <button type="button" class="btn btn-secondary" onclick="showView('menu')">&larr; Back to Account</button>
+    </section>
+  </main>
+
+  <!-- DELETE ACCOUNT CONFIRMATION MODAL -->
+  <div id="delete-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 class="panel-title" style="color:var(--danger);">Delete account?</h2>
+      <p class="panel-desc">
+        This will permanently delete your profile, saved bikes, and all of your listed bikes. This action cannot be undone.
+      </p>
+      <div id="delete-alert" class="alert alert-error hidden"></div>
+      <div class="form-stack">
+        <div>
+          <label class="field-label" for="delete-confirm-input">Type <strong>DELETE</strong> to confirm</label>
+          <input id="delete-confirm-input" class="input" type="text" placeholder="DELETE" oninput="toggleDeleteButton()" />
+        </div>
+        <div style="display:flex; gap:10px;">
+          <button type="button" class="btn btn-secondary" style="flex:1;" onclick="closeDeleteModal()">Cancel</button>
+          <button type="button" id="confirm-delete-btn" class="btn btn-danger" style="flex:1;" disabled onclick="confirmDeleteAccount()">
+            Delete forever
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="logout-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 class="panel-title">Are you sure you want to log out?</h2>
+      <p class="panel-desc">
+        You will need to sign back in to manage your profile and listed bikes.
+      </p>
+      <div style="display:flex; gap:10px;">
+        <button type="button" class="btn btn-secondary" style="flex:1;" onclick="closeLogoutModal()">Cancel</button>
+        <button type="button" id="confirm-logout-btn" class="btn btn-primary" style="flex:1;" onclick="confirmLogout()">
+          Yes, log out
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <div class="bottom-nav-inner">
+      <a href="index.html" class="nav-tab">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Home</span>
+      </a>
+      <a href="list-bike.html" class="nav-tab">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span>Add Bikes</span>
+      </a>
+      <a href="account.html" class="nav-tab active">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Account</span>
+      </a>
+    </div>
+  </nav>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =====================================================================
+      // 1. SUPABASE CONFIG (same URL & Anon Key as your other BYKD pages)
+      // =====================================================================
+      var SUPABASE_URL = 'https://hxgmbixiwuktkzfrzmkh.supabase.co';
+      var SUPABASE_ANON_KEY = 'sb_publishable_3s4zq0Ip1po_kCNMFTPOng_XfopkWOF';
+      var supabaseClient = (window.supabase && SUPABASE_ANON_KEY.indexOf('YOUR_SUPABASE') === -1)
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        : null;
+
+      var currentUser = null;
+      var currentProfile = null;
+      var pendingAvatarFile = null;
+
+      // =====================================================================
+      // 2. VIEW SWITCHING
+      // =====================================================================
+      window.showView = function (viewName) {
+        ['view-menu', 'view-edit-profile', 'view-my-bikes', 'view-placeholder'].forEach(function (id) {
+          document.getElementById(id).classList.add('hidden');
+        });
+        document.getElementById('view-' + viewName).classList.remove('hidden');
+
+        var isMenu = viewName === 'menu';
+        document.getElementById('header-back-btn').classList.toggle('hidden', isMenu);
+        document.getElementById('header-home-link').classList.toggle('hidden', !isMenu);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      window.openPlaceholder = function (title, desc) {
+        document.getElementById('placeholder-title').textContent = title;
+        document.getElementById('placeholder-desc').textContent = desc;
+        window.showView('placeholder');
+      };
+
+      function showAlert(elId, msg, isError) {
+        var el = document.getElementById(elId);
+        el.textContent = msg;
+        el.className = 'alert ' + (isError ? 'alert-error' : 'alert-success');
+        el.classList.remove('hidden');
+      }
+
+      function renderAvatar(el, name, avatarUrl) {
+        if (avatarUrl) {
+          el.innerHTML = '<img src="' + avatarUrl + '" alt="' + (name || 'User') + '" />';
+        } else {
+          el.textContent = (name || 'U').trim().charAt(0).toUpperCase();
+        }
+      }
+
+      // =====================================================================
+      // 3. LOAD USER & PROFILE
+      // =====================================================================
+      async function init() {
+        if (!supabaseClient) {
+          document.getElementById('header-name').textContent = "Jack's Account (Demo)";
+          document.getElementById('header-avatar').textContent = 'J';
+          return;
+        }
+
+        var res = await supabaseClient.auth.getSession();
+        var session = res.data && res.data.session;
+        if (!session || !session.user) {
+          document.getElementById('view-menu').classList.add('hidden');
+          document.getElementById('signed-out-view').classList.remove('hidden');
+          return;
+        }
+
+        currentUser = session.user;
+        await loadProfile();
+      }
+
+      async function loadProfile() {
+        var profRes = await supabaseClient
+          .from('profiles')
+          .select('*')
+          .eq('id', currentUser.id)
+          .maybeSingle();
+
+        currentProfile = profRes.data || {
+          id: currentUser.id,
+          full_name: currentUser.email.split('@')[0],
+          phone: '',
+          avatar_url: '',
+          is_verified: false
+        };
+
+        var displayName = currentProfile.full_name || currentUser.email.split('@')[0];
+        document.getElementById('header-name').textContent = displayName + "'s Account";
+        renderAvatar(document.getElementById('header-avatar'), displayName, currentProfile.avatar_url);
+
+        var badge = document.getElementById('header-verified-badge');
+        if (currentProfile.is_verified) {
+          badge.textContent = 'Verified account';
+          badge.className = 'badge badge-verified';
+        } else {
+          badge.textContent = 'Unverified account';
+          badge.className = 'badge badge-unverified';
+        }
+      }
+
+      // =====================================================================
+      // 4. EDIT PROFILE
+      // =====================================================================
+      window.openEditProfile = function () {
+        pendingAvatarFile = null;
+        document.getElementById('profile-alert').classList.add('hidden');
+        document.getElementById('prof-name').value = (currentProfile && currentProfile.full_name) || '';
+        document.getElementById('prof-email').value = (currentUser && currentUser.email) || '';
+        document.getElementById('prof-phone').value = (currentProfile && currentProfile.phone) || '';
+        renderAvatar(
+          document.getElementById('edit-avatar-preview'),
+          (currentProfile && currentProfile.full_name) || 'U',
+          currentProfile && currentProfile.avatar_url
+        );
+        window.showView('edit-profile');
+      };
+
+      window.handleAvatarFile = function (file) {
+        if (!file) return;
+        pendingAvatarFile = file;
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          renderAvatar(document.getElementById('edit-avatar-preview'), '', e.target.result);
+        };
+        reader.readAsDataURL(file);
+      };
+
+      window.saveProfile = async function (event) {
+        event.preventDefault();
+        if (!supabaseClient || !currentUser) return;
+
+        var btn = document.getElementById('save-profile-btn');
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+
+        try {
+          var avatarUrl = (currentProfile && currentProfile.avatar_url) || null;
+
+          if (pendingAvatarFile) {
+            var ext = (pendingAvatarFile.name.split('.').pop() || 'jpg');
+            var path = 'avatars/' + currentUser.id + '-' + Date.now() + '.' + ext;
+            var up = await supabaseClient.storage
+              .from('bike-photos')
+              .upload(path, pendingAvatarFile, { contentType: pendingAvatarFile.type });
+            if (up.error) throw up.error;
+            avatarUrl = supabaseClient.storage.from('bike-photos').getPublicUrl(path).data.publicUrl;
+          }
+
+          var updates = {
+            id: currentUser.id,
+            full_name: document.getElementById('prof-name').value.trim(),
+            phone: document.getElementById('prof-phone').value.trim(),
+            avatar_url: avatarUrl,
+            updated_at: new Date().toISOString()
+          };
+
+          var res = await supabaseClient.from('profiles').upsert(updates).select().single();
+          if (res.error) throw res.error;
+
+          currentProfile = res.data;
+          pendingAvatarFile = null;
+          await loadProfile();
+          showAlert('profile-alert', 'Profile updated!', false);
+        } catch (err) {
+          showAlert('profile-alert', 'Could not save profile: ' + err.message, true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Save changes';
+        }
+      };
+
+      // =====================================================================
+      // 5. MY LISTED BIKES
+      // =====================================================================
+      window.openMyBikes = async function () {
+        document.getElementById('bikes-alert').classList.add('hidden');
+        window.showView('my-bikes');
+        var container = document.getElementById('my-bikes-container');
+        container.innerHTML = '<div class="empty-state">Loading your bikes...</div>';
+
+        if (!supabaseClient || !currentUser) {
+          container.innerHTML = '<div class="empty-state">Connect your Supabase Anon Key to see your listed bikes.</div>';
+          return;
+        }
+
+        var res = await supabaseClient
+          .from('bikes')
+          .select('*')
+          .eq('owner_id', currentUser.id)
+          .order('created_at', { ascending: false });
+
+        if (res.error) {
+          showAlert('bikes-alert', 'Error loading bikes: ' + res.error.message, true);
+          container.innerHTML = '';
+          return;
+        }
+
+        var bikes = res.data || [];
+        if (bikes.length === 0) {
+          container.innerHTML =
+            '<div class="empty-state">' +
+              '<p style="margin:0 0 12px; font-weight:600; color:var(--text);">You haven\'t listed any bikes yet.</p>' +
+              '<a href="list-bike.html" class="btn btn-primary">List Your First Bike</a>' +
+            '</div>';
+          return;
+        }
+
+        container.innerHTML = bikes.map(function (b) {
+          var img = (Array.isArray(b.photos) && b.photos[0]) || b.image || 'https://placehold.co/200x200/F1F5F9/64748B?text=Bike';
+          return (
+            '<div class="bike-item">' +
+              '<img class="bike-thumb" src="' + img + '" alt="' + (b.title || 'Bike') + '" />' +
+              '<div class="bike-info">' +
+                '<h3 class="bike-title">' + (b.title || 'Untitled bike') + '</h3>' +
+                '<p class="bike-sub">' + (b.suburb || 'Sydney') + ' &bull; ' + (b.type || b.category || 'Bike') + '</p>' +
+                '<span class="bike-price">$' + (b.hourly_rate || b.price || 0) + '/hr</span>' +
+              '</div>' +
+              '<div class="bike-actions">' +
+                '<a href="list-bike.html?edit=' + b.id + '" class="btn btn-secondary">Edit</a>' +
+                '<button type="button" class="btn btn-danger-outline" onclick="deleteBike(\'' + b.id + '\')">Delete</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      };
+
+      window.deleteBike = async function (bikeId) {
+        if (!confirm('Delete this bike listing permanently?')) return;
+        var res = await supabaseClient.from('bikes').delete().eq('id', bikeId).eq('owner_id', currentUser.id);
+        if (res.error) {
+          showAlert('bikes-alert', 'Could not delete bike: ' + res.error.message, true);
+          return;
+        }
+        showAlert('bikes-alert', 'Listing deleted.', false);
+        window.openMyBikes();
+      };
+
+      // =====================================================================
+      // 6. LOG OUT & DELETE ACCOUNT
+      // =====================================================================
+      window.handleLogout = function () {
+        document.getElementById('logout-modal').classList.remove('hidden');
+      };
+
+      window.closeLogoutModal = function () {
+        document.getElementById('logout-modal').classList.add('hidden');
+      };
+
+      window.confirmLogout = async function () {
+        var btn = document.getElementById('confirm-logout-btn');
+        btn.disabled = true;
+        btn.textContent = 'Logging out...';
+        if (supabaseClient) await supabaseClient.auth.signOut();
+        window.location.href = 'index.html';
+      };
+
+      window.openDeleteModal = function () {
+        document.getElementById('delete-alert').classList.add('hidden');
+        document.getElementById('delete-confirm-input').value = '';
+        document.getElementById('confirm-delete-btn').disabled = true;
+        document.getElementById('delete-modal').classList.remove('hidden');
+      };
+
+      window.closeDeleteModal = function () {
+        document.getElementById('delete-modal').classList.add('hidden');
+      };
+
+      window.toggleDeleteButton = function () {
+        var val = document.getElementById('delete-confirm-input').value.trim();
+        document.getElementById('confirm-delete-btn').disabled = (val !== 'DELETE');
+      };
+
+      window.confirmDeleteAccount = async function () {
+        if (!supabaseClient) return;
+        var btn = document.getElementById('confirm-delete-btn');
+        btn.disabled = true;
+        btn.textContent = 'Deleting...';
+
+        var res = await supabaseClient.rpc('delete_my_account');
+        if (res.error) {
+          showAlert('delete-alert', 'Could not delete account: ' + res.error.message, true);
+          btn.disabled = false;
+          btn.textContent = 'Delete forever';
+          return;
+        }
+
+        await supabaseClient.auth.signOut();
+        window.location.href = 'index.html';
+      };
+
+      init();
+    })();
+  </script>
+</body>
+</html>

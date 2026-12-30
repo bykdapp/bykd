@@ -125,7 +125,7 @@
 
         <!-- Right Auth & CTA Buttons -->
         <div class="hidden md:flex items-center gap-3">
-          <button onclick="openAuthModal('login')" class="text-sm font-medium text-[#334155] hover:text-[#0F172A] px-3 py-2 rounded-lg transition-colors">
+          <button onclick="window.location.href='account.html'" class="text-sm font-medium text-[#334155] hover:text-[#0F172A] px-3 py-2 rounded-lg transition-colors">
             Account
           </button>
           <button onclick="showLoginScreen()" class="text-sm font-medium text-[#64748B] hover:text-[#0F172A] px-3 py-2 rounded-lg border border-[#E2E8F0] hover:bg-[#F8FAFC] transition-colors">
@@ -142,19 +142,17 @@
         </button>
       </div>
 
-      <!-- Mobile Menu -->
-      <div id="mobile-menu" class="hidden md:hidden border-t border-[#E2E8F0] bg-white px-4 py-4 space-y-3 shadow-lg">
-        <button onclick="switchView('discover'); toggleMobileMenu(false);" class="block w-full text-left py-2 text-base font-medium text-[#0F172A] hover:text-[#2563EB]">Discover Bikes</button>
-        <button onclick="goToSection('explore'); toggleMobileMenu(false);" class="block w-full text-left py-2 text-base font-medium text-[#0F172A] hover:text-[#2563EB]">Explore Routes</button>
-        <button onclick="goToSection('how-it-works'); toggleMobileMenu(false);" class="block w-full text-left py-2 text-base font-medium text-[#0F172A] hover:text-[#2563EB]">How It Works</button>
-        <div class="pt-3 border-t border-[#E2E8F0] flex flex-col gap-2">
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="openAuthModal('login'); toggleMobileMenu(false);" class="py-2.5 text-sm font-medium text-[#0F172A] border border-[#E2E8F0] rounded-xl hover:bg-[#F8FAFC]">Account</button>
-            <button onclick="showLoginScreen(); toggleMobileMenu(false);" class="py-2.5 text-sm font-medium text-[#475569] border border-[#E2E8F0] rounded-xl hover:bg-[#F8FAFC]">Log out</button>
-          </div>
-          <button onclick="window.location.href='list-bike.html'" class="w-full py-2.5 text-sm font-semibold bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-xl">List Your Bike</button>
-        </div>
-      </div>
+<!-- Mobile Menu -->
+<div id="mobile-menu" class="hidden md:hidden border-t border-[#E2E8F0] bg-white px-4 py-3">
+  <div class="grid grid-cols-2 gap-3">
+    <button onclick="window.location.href='account.html'" class="w-full text-center bg-white border border-[#CBD5E1] text-[#0F172A] hover:bg-[#F1F5F9] text-sm font-semibold px-4 py-2.5 rounded-full transition-colors">
+      Account
+    </button>
+    <a href="list-bike.html" class="w-full text-center bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold px-4 py-2.5 rounded-full transition-colors">
+      List Your Bike
+    </a>
+  </div>
+</div>
     </header>
 
     <!-- VIEW 1: LANDING PAGE -->
