@@ -534,6 +534,42 @@
       padding: 24px;
     }
 
+    /* Shimmer Loading Skeleton */
+    .skeleton {
+      background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%);
+      background-size: 200% 100%;
+      animation: skeletonShimmer 1.3s ease-in-out infinite;
+      border-radius: 8px;
+      color: transparent !important;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .skeleton-avatar {
+      background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%);
+      background-size: 200% 100%;
+      animation: skeletonShimmer 1.3s ease-in-out infinite;
+      color: transparent !important;
+    }
+
+    .skeleton-name {
+      display: inline-block;
+      width: 170px;
+      height: 22px;
+      border-radius: 6px;
+    }
+
+    .skeleton-badge {
+      display: inline-block;
+      width: 96px;
+      height: 20px;
+      border-radius: 999px;
+    }
+
+    @keyframes skeletonShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
 
     .hidden { display: none !important; }
   </style>
@@ -568,11 +604,11 @@
     <!-- MAIN MENU VIEW (matches screenshot layout) -->
     <section id="view-menu">
       <div class="profile-card" onclick="openEditProfile()">
-        <div id="header-avatar" class="avatar">U</div>
+        <div id="header-avatar" class="avatar skeleton-avatar"></div>
         <div class="profile-meta">
-          <h1 id="header-name" class="profile-name">Loading...</h1>
+          <h1 id="header-name" class="profile-name skeleton skeleton-name">Loading...</h1>
           <p class="profile-sub">Personal profile</p>
-          <span id="header-verified-badge" class="badge badge-unverified">Unverified account</span>
+          <span id="header-verified-badge" class="badge skeleton skeleton-badge">Unverified</span>
         </div>
         <span class="chevron">&rsaquo;</span>
       </div>
@@ -949,8 +985,13 @@
         };
 
         var displayName = currentProfile.full_name || currentUser.email.split('@')[0];
-        document.getElementById('header-name').textContent = displayName + "'s Account";
-        renderAvatar(document.getElementById('header-avatar'), displayName, currentProfile.avatar_url);
+        var headerNameEl = document.getElementById('header-name');
+        headerNameEl.textContent = displayName + "'s Account";
+        headerNameEl.classList.remove('skeleton', 'skeleton-name');
+
+        var headerAvatarEl = document.getElementById('header-avatar');
+        headerAvatarEl.classList.remove('skeleton-avatar');
+        renderAvatar(headerAvatarEl, displayName, currentProfile.avatar_url);
 
         var isVerified = Boolean(
           (currentUser && currentUser.email_confirmed_at) ||
