@@ -1316,6 +1316,12 @@
       background: var(--primary-soft);
     }
 
+    @media (max-width: 768px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -2573,7 +2579,7 @@
         btn.textContent = isPassword ? 'Hide' : 'Show';
         btn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
       };
-      
+
       window.handleAuthGateSubmit = async function (event) {
         event.preventDefault();
         var email = document.getElementById('auth-gate-email').value.trim();

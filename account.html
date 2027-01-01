@@ -571,7 +571,98 @@
       100% { background-position: -200% 0; }
     }
 
+/* Settings Toggles */
+    .settings-group {
+      margin-bottom: 20px;
+    }
+
+    .settings-group-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 8px 2px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+    }
+
+    .setting-label {
+      font-size: 14px;
+      font-weight: 700;
+      display: block;
+    }
+
+    .setting-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      display: block;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: #CBD5E1;
+      border-radius: 999px;
+      transition: background 0.2s;
+    }
+
+    .switch-slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      background: #FFFFFF;
+      border-radius: 50%;
+      transition: transform 0.2s;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2);
+    }
+
+    .switch input:checked + .switch-slider {
+      background: var(--primary);
+    }
+
+    .switch input:checked + .switch-slider::before {
+      transform: translateX(20px);
+    }
+
     .hidden { display: none !important; }
+
+    @media (max-width: 768px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -684,7 +775,7 @@
           <span class="chevron">&rsaquo;</span>
         </button>
 
-        <button type="button" class="menu-row" onclick="openPlaceholder('Settings', 'Notifications, privacy, and app preferences will be available here soon.')">
+        <button type="button" class="menu-row" onclick="openSettings()">
           <span class="menu-icon slate">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           </span>
@@ -846,6 +937,93 @@
       </div>
     </section>
 
+    <!-- SETTINGS VIEW -->
+    <section id="view-settings" class="panel-card hidden">
+      <h2 class="panel-title">Settings</h2>
+      <p class="panel-desc">Manage your notifications, privacy, and app preferences.</p>
+      <div id="settings-alert" class="alert hidden"></div>
+
+      <div class="settings-group">
+        <p class="settings-group-title">Notifications</p>
+        <div class="setting-row">
+          <div>
+            <span class="setting-label">Booking updates</span>
+            <span class="setting-desc">Alerts for new requests, confirmations, and cancellations</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="set-notif-bookings" checked />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <span class="setting-label">Messages</span>
+            <span class="setting-desc">Get notified when a rider or owner messages you</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="set-notif-messages" checked />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <span class="setting-label">Tips &amp; promos</span>
+            <span class="setting-desc">Occasional emails about new features and local riding tips</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="set-notif-marketing" />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <p class="settings-group-title">Privacy</p>
+        <div class="setting-row">
+          <div>
+            <span class="setting-label">Hide phone until confirmed</span>
+            <span class="setting-desc">Only share your number after a booking is accepted</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="set-priv-hide-phone" checked />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <span class="setting-label">Public profile</span>
+            <span class="setting-desc">Allow riders to view your name and verified badge on listings</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="set-priv-public" checked />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <p class="settings-group-title">Preferences</p>
+        <div class="setting-row">
+          <div>
+            <span class="setting-label">Distance unit</span>
+            <span class="setting-desc">Used on the map and distance filter</span>
+          </div>
+          <select id="set-pref-unit" class="input" style="width:auto; min-width:110px;">
+            <option value="km">Kilometres (km)</option>
+            <option value="mi">Miles (mi)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:18px;">
+        <button type="button" id="save-settings-btn" class="btn btn-primary" style="flex:1;" onclick="saveSettings()">Save settings</button>
+        <button type="button" class="btn btn-secondary" onclick="showView('menu')">Cancel</button>
+      </div>
+    </section>
+
     <!-- GENERIC PLACEHOLDER VIEW (for Phase 2/3 items) -->
     <section id="view-placeholder" class="panel-card hidden">
       <h2 id="placeholder-title" class="panel-title">Coming soon</h2>
@@ -915,7 +1093,7 @@
       // 2. VIEW SWITCHING
       // =====================================================================
       window.showView = function (viewName) {
-        ['view-menu', 'view-edit-profile', 'view-my-bikes', 'view-security', 'view-bookings', 'view-placeholder'].forEach(function (id) {
+        ['view-menu', 'view-edit-profile', 'view-my-bikes', 'view-security', 'view-bookings', 'view-settings', 'view-placeholder'].forEach(function (id) {
           document.getElementById(id).classList.add('hidden');
         });
         document.getElementById('view-' + viewName).classList.remove('hidden');
@@ -1330,6 +1508,66 @@
           prevList.innerHTML = '';
         }
       }
+
+      // =====================================================================
+      // 5D. SETTINGS (Saved locally)
+      // =====================================================================
+      var SETTINGS_KEY = 'bykd_user_settings_v1';
+
+      function getDefaultSettings() {
+        return {
+          notif_bookings: true,
+          notif_messages: true,
+          notif_marketing: false,
+          priv_hide_phone: true,
+          priv_public: true,
+          pref_unit: 'km'
+        };
+      }
+
+      window.openSettings = function () {
+        document.getElementById('settings-alert').classList.add('hidden');
+        var saved = getDefaultSettings();
+
+        try {
+          var raw = localStorage.getItem(SETTINGS_KEY);
+          if (raw) saved = Object.assign(saved, JSON.parse(raw));
+        } catch (e) {}
+
+        document.getElementById('set-notif-bookings').checked = Boolean(saved.notif_bookings);
+        document.getElementById('set-notif-messages').checked = Boolean(saved.notif_messages);
+        document.getElementById('set-notif-marketing').checked = Boolean(saved.notif_marketing);
+        document.getElementById('set-priv-hide-phone').checked = Boolean(saved.priv_hide_phone);
+        document.getElementById('set-priv-public').checked = Boolean(saved.priv_public);
+        document.getElementById('set-pref-unit').value = saved.pref_unit || 'km';
+
+        window.showView('settings');
+      };
+
+      window.saveSettings = async function () {
+        var btn = document.getElementById('save-settings-btn');
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+
+        var settings = {
+          notif_bookings: document.getElementById('set-notif-bookings').checked,
+          notif_messages: document.getElementById('set-notif-messages').checked,
+          notif_marketing: document.getElementById('set-notif-marketing').checked,
+          priv_hide_phone: document.getElementById('set-priv-hide-phone').checked,
+          priv_public: document.getElementById('set-priv-public').checked,
+          pref_unit: document.getElementById('set-pref-unit').value
+        };
+
+        try {
+          localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+          showAlert('settings-alert', 'Settings saved!', false);
+        } catch (err) {
+          showAlert('settings-alert', 'Could not save settings: ' + err.message, true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Save settings';
+        }
+      };
 
       // =====================================================================
       // 6. LOG OUT & DELETE ACCOUNT
