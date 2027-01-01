@@ -655,6 +655,81 @@
       transform: translateX(20px);
     }
 
+    /* FAQ Accordion */
+    .faq-search {
+      width: 100%;
+      margin-bottom: 16px;
+    }
+
+    .faq-category-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 18px 0 8px 2px;
+    }
+
+    .faq-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      overflow: hidden;
+      background: #FFFFFF;
+    }
+
+    .faq-question {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      background: transparent;
+      border: none;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text, #0F172A);
+      cursor: pointer;
+    }
+
+    .faq-question:hover {
+      background: #F8FAFC;
+    }
+
+    .faq-icon {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .faq-item.open .faq-icon {
+      transform: rotate(45deg);
+      color: var(--primary);
+    }
+
+    .faq-answer {
+      display: none;
+      padding: 0 16px 14px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .faq-item.open .faq-answer {
+      display: block;
+    }
+
+    .faq-empty {
+      text-align: center;
+      padding: 20px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
     .hidden { display: none !important; }
 
     @media (max-width: 768px) {
@@ -786,7 +861,7 @@
           <span class="chevron">&rsaquo;</span>
         </button>
 
-        <button type="button" class="menu-row" onclick="openPlaceholder('Help &amp; support', 'Need help with a booking or listing? Email support@bykd.com.au')">
+        <button type="button" class="menu-row" onclick="openFaq()">
           <span class="menu-icon slate">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
           </span>
@@ -871,7 +946,7 @@
           <h2 class="panel-title">My listed bikes</h2>
           <p class="panel-desc" style="margin-bottom:0;">Manage the bikes you've published on BYKD.</p>
         </div>
-        <a href="list-bike.html" class="btn btn-primary" style="padding:8px 14px; font-size:13px;">+ Add bike</a>
+        <a href="list-bike.html" class="btn btn-primary" style="padding:8px 14px; font-size:13px; text-decoration:none; white-space:nowrap; display:inline-flex; align-items:center; gap:4px; flex-shrink:0;">+ Add</a>
       </div>
 
       <div id="bikes-alert" class="alert hidden"></div>
@@ -1024,6 +1099,149 @@
       </div>
     </section>
 
+    <!-- FAQ VIEW -->
+    <section id="view-faq" class="panel-card hidden">
+      <h2 class="panel-title">Frequently Asked Questions</h2>
+      <p class="panel-desc">Quick answers about renting, listing, and staying safe on BYKD.</p>
+
+      <input
+        type="search"
+        id="faq-search-input"
+        class="input faq-search"
+        placeholder="Search questions..."
+        oninput="filterFaqs()"
+      />
+
+      <div id="faq-list">
+        <!-- Renting -->
+        <div class="faq-group" data-category="Renting">
+          <p class="faq-category-title">Renting a bike</p>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" onclick="toggleFaq(this)">
+              <span>How do I book a bike?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              Browse bikes on the map, tap a listing to view its details and hourly rate, choose your dates and times, and send a booking request. The owner will confirm pickup details with you directly.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" onclick="toggleFaq(this)">
+              <span>Do I need to bring my own helmet?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              Check the listing description—many owners include a helmet and lock for free, while some ask you to bring your own. Always double-check before pickup.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" onclick="toggleFaq(this)">
+              <span>Can I cancel a booking?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              Yes. You can manage or cancel upcoming requests from your Bookings section. Please give the owner as much notice as possible so they can free up their bike for other riders.
+            </div>
+          </div>
+        </div>
+
+        <!-- Listing -->
+        <div class="faq-group" data-category="Listing">
+          <p class="faq-category-title">Listing your bike</p>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" onclick="toggleFaq(this)">
+              <span>How do I list my bike on BYKD?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              Head to <strong>My listed bikes</strong> in your account and tap <strong>+ Add</strong>. Upload clear photos, set your hourly rate and suburb, and publish when you're ready.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" onclick="toggleFaq(this)">
+              <span>Can I edit or remove my listing later?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              Anytime. Open <strong>My listed bikes</strong> in your account menu to tap <strong>Edit</strong> to update your details, or <strong>Delete</strong> to remove a listing completely.
+            </div>
+          </div>
+        </div>
+
+        <!-- Account & Safety -->
+        <div class="faq-group" data-category="Account & Safety">
+          <p class="faq-category-title">Account &amp; safety</p>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" onclick="toggleFaq(this)">
+              <span>How do I get a Verified badge?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              Confirm your email address using the verification link sent when you signed up. Once confirmed, your profile automatically updates to show the green <strong>Verified</strong> badge.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" onclick="toggleFaq(this)">
+              <span>Is my phone number visible to everyone?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              You control this in <strong>Settings &rarr; Privacy</strong>. By default, <em>Hide phone until confirmed</em> is turned on so your number is only shared once a booking is accepted.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="faq-empty" class="faq-empty hidden">No matching questions found. Try another keyword.</div>
+
+<!-- Send a Question Form -->
+      <div style="margin-top:24px; padding-top:20px; border-top:1px solid var(--border);">
+        <h3 style="margin:0 0 4px; font-size:16px; font-weight:700;">Still have a question?</h3>
+        <p style="margin:0 0 14px; font-size:13px; color:var(--muted);">
+          Send us a message and we'll get back to you.
+        </p>
+
+        <div id="faq-form-alert" class="alert hidden"></div>
+
+        <form id="faq-question-form" class="form-stack" onsubmit="handleFaqQuestionSubmit(event)">
+          <div>
+            <label class="field-label" for="faq-q-email">Your Email</label>
+            <input id="faq-q-email" class="input" type="email" required placeholder="you@example.com" />
+          </div>
+
+          <div>
+            <label class="field-label" for="faq-q-subject">Topic</label>
+            <select id="faq-q-subject" class="input">
+              <option value="Renting a bike">Renting a bike</option>
+              <option value="Listing my bike">Listing my bike</option>
+              <option value="Account &amp; security">Account &amp; security</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label" for="faq-q-message">Question</label>
+            <textarea id="faq-q-message" class="input" rows="4" required placeholder="Type your question here..."></textarea>
+          </div>
+
+          <button type="submit" id="faq-q-submit-btn" class="btn btn-primary" style="width:100%;">
+            Send question
+          </button>
+        </form>
+      </div>
+
+      <div style="margin-top:18px;">
+        <button type="button" class="btn btn-secondary" style="width:100%;" onclick="showView('menu')">Back to account</button>
+      </div>
+    </section>
+
     <!-- GENERIC PLACEHOLDER VIEW (for Phase 2/3 items) -->
     <section id="view-placeholder" class="panel-card hidden">
       <h2 id="placeholder-title" class="panel-title">Coming soon</h2>
@@ -1093,7 +1311,7 @@
       // 2. VIEW SWITCHING
       // =====================================================================
       window.showView = function (viewName) {
-        ['view-menu', 'view-edit-profile', 'view-my-bikes', 'view-security', 'view-bookings', 'view-settings', 'view-placeholder'].forEach(function (id) {
+        ['view-menu', 'view-edit-profile', 'view-my-bikes', 'view-security', 'view-bookings', 'view-settings', 'view-faq', 'view-placeholder'].forEach(function (id) {
           document.getElementById(id).classList.add('hidden');
         });
         document.getElementById('view-' + viewName).classList.remove('hidden');
@@ -1303,7 +1521,7 @@
                 '<span class="bike-price">$' + (b.hourly_rate || b.price || 0) + '/hr</span>' +
               '</div>' +
               '<div class="bike-actions">' +
-                '<a href="list-bike.html?edit=' + b.id + '" class="btn btn-secondary">Edit</a>' +
+                '<a href="list-bike.html?edit=' + b.id + '" class="btn btn-secondary" style="text-decoration:none;">Edit</a>' +
                 '<button type="button" class="btn btn-danger-outline" onclick="deleteBike(\'' + b.id + '\')">Delete</button>' +
               '</div>' +
             '</div>'
@@ -1566,6 +1784,85 @@
         } finally {
           btn.disabled = false;
           btn.textContent = 'Save settings';
+        }
+      };
+
+      // =====================================================================
+      // 5E. FAQ ACCORDION & SEARCH
+      // =====================================================================
+      window.openFaq = function () {
+        var search = document.getElementById('faq-search-input');
+        if (search) search.value = '';
+        filterFaqs();
+        window.showView('faq');
+        var emailInput = document.getElementById('faq-q-email');
+        if (emailInput && currentUser && currentUser.email) emailInput.value = currentUser.email;
+        var formAlert = document.getElementById('faq-form-alert');
+        if (formAlert) formAlert.classList.add('hidden');
+      };
+
+      window.toggleFaq = function (btn) {
+        var item = btn.closest('.faq-item');
+        if (!item) return;
+        item.classList.toggle('open');
+      };
+
+      window.filterFaqs = function () {
+        var query = (document.getElementById('faq-search-input').value || '').toLowerCase().trim();
+        var groups = document.querySelectorAll('#faq-list .faq-group');
+        var totalVisible = 0;
+
+        groups.forEach(function (group) {
+          var items = group.querySelectorAll('.faq-item');
+          var groupVisible = 0;
+
+          items.forEach(function (item) {
+            var text = item.textContent.toLowerCase();
+            var match = !query || text.indexOf(query) !== -1;
+            item.style.display = match ? '' : 'none';
+            if (match) {
+              groupVisible++;
+              totalVisible++;
+            }
+          });
+
+          group.style.display = groupVisible > 0 ? '' : 'none';
+        });
+
+        var emptyEl = document.getElementById('faq-empty');
+        if (emptyEl) emptyEl.classList.toggle('hidden', totalVisible > 0);
+      };
+
+      window.handleFaqQuestionSubmit = async function (event) {
+        event.preventDefault();
+        var btn = document.getElementById('faq-q-submit-btn');
+        var email = document.getElementById('faq-q-email').value.trim();
+        var topic = document.getElementById('faq-q-subject').value;
+        var message = document.getElementById('faq-q-message').value.trim();
+
+        if (!email || !message) return;
+
+        btn.disabled = true;
+        btn.textContent = 'Sending...';
+
+        try {
+          if (supabaseClient) {
+            var res = await supabaseClient.from('support_questions').insert([{
+              user_id: currentUser ? currentUser.id : null,
+              email: email,
+              topic: topic,
+              message: message
+            }]);
+            if (res.error) throw res.error;
+          }
+
+          showAlert('faq-form-alert', 'Thanks! Your question has been sent.', false);
+          document.getElementById('faq-q-message').value = '';
+        } catch (err) {
+          showAlert('faq-form-alert', 'Could not send question: ' + err.message, true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Send question';
         }
       };
 
