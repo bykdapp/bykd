@@ -1160,6 +1160,27 @@
       display: none !important;
     }
 
+    .btn-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .btn-home:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
     /* Responsive */
     @media (max-width: 820px) {
       .stepper-grid {
@@ -1289,6 +1310,7 @@
           <span class="draft-dot"></span>
           Draft saved locally
         </span>
+        <a href="index.html" class="btn-home">&larr; Home</a>
         <button type="button" class="btn-ghost" onclick="resetDraft()">Reset Draft</button>
       </div>
     </div>

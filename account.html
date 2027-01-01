@@ -40,7 +40,7 @@
       color: var(--text);
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
-      padding-bottom: 84px;
+      padding-bottom: 40px;
     }
 
     /* Header */
@@ -534,68 +534,6 @@
       padding: 24px;
     }
 
-    /* Bottom Nav (Translucent Deep Blue Gradient floating pill) */
-    .bottom-nav {
-      position: fixed;
-      bottom: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(100% - 28px);
-      max-width: 440px;
-      z-index: 40;
-      background: linear-gradient(
-        135deg,
-        rgba(30, 58, 138, 0.88) 0%,
-        rgba(37, 99, 235, 0.82) 100%
-      );
-      backdrop-filter: blur(18px) saturate(160%);
-      -webkit-backdrop-filter: blur(18px) saturate(160%);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 999px;
-      box-shadow:
-        0 12px 32px rgba(30, 58, 138, 0.32),
-        inset 0 1px 1px rgba(255, 255, 255, 0.35),
-        inset 0 -1px 1px rgba(15, 23, 42, 0.18);
-      padding: 4px;
-    }
-
-    .bottom-nav-inner {
-      width: 100%;
-      height: 56px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-    }
-
-    .nav-tab {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      background: transparent;
-      border: none;
-      border-radius: 999px;
-      color: rgba(255, 255, 255, 0.72);
-      font-size: 11px;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-      transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .nav-tab:hover {
-      background: rgba(255, 255, 255, 0.14);
-      color: #FFFFFF;
-    }
-
-    .nav-tab.active {
-      color: #FFFFFF;
-      background: rgba(255, 255, 255, 0.22);
-      box-shadow:
-        0 2px 10px rgba(15, 23, 42, 0.18),
-        inset 0 1px 0 rgba(255, 255, 255, 0.35);
-    }
 
     .hidden { display: none !important; }
   </style>
@@ -641,7 +579,7 @@
 
       <p class="section-label">Your Activity</p>
       <div class="menu-card">
-        <button type="button" class="menu-row" onclick="openPlaceholder('My bookings', 'Upcoming and previous rentals will appear here once bookings are enabled.')">
+        <button type="button" class="menu-row" onclick="openBookings()">
           <span class="menu-icon blue">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           </span>
@@ -699,7 +637,7 @@
           <span class="chevron">&rsaquo;</span>
         </button>
 
-        <button type="button" class="menu-row" onclick="openPlaceholder('Verification &amp; security', 'Identity verification and password reset controls are coming in Phase 3.')">
+        <button type="button" class="menu-row" onclick="openSecurity()">
           <span class="menu-icon slate">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           </span>
@@ -815,6 +753,63 @@
       </div>
     </section>
 
+<!-- MY BOOKINGS VIEW -->
+    <section id="view-bookings" class="panel-card hidden">
+      <h2 class="panel-title">My bookings</h2>
+      <p class="panel-desc">View your upcoming rides and past booking history.</p>
+
+      <!-- Upcoming Bookings Section -->
+      <div style="margin-bottom:28px;">
+        <h3 style="margin:0 0 12px; font-size:16px; font-weight:700;">Upcoming</h3>
+        <div id="bookings-upcoming" style="display:flex; flex-direction:column; gap:14px;"></div>
+      </div>
+
+      <!-- Previous Bookings Section -->
+      <div style="padding-top:20px; border-top:1px solid var(--border);">
+        <h3 style="margin:0 0 12px; font-size:16px; font-weight:700;">Previous</h3>
+        <div id="bookings-previous" style="display:flex; flex-direction:column; gap:14px;"></div>
+      </div>
+    </section>
+
+<!-- VERIFICATION & SECURITY VIEW -->
+    <!-- VERIFICATION & SECURITY VIEW -->
+    <section id="view-security" class="panel-card hidden">
+      <h2 class="panel-title">Verification &amp; security</h2>
+      <p class="panel-desc">Verify your email address and manage your password.</p>
+      <div id="security-alert" class="alert hidden"></div>
+
+      <!-- Verification status summary -->
+      <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border-radius:var(--radius-md); background:var(--bg); border:1px solid var(--border); margin-bottom:20px;">
+        <div>
+          <div style="font-size:14px; font-weight:700;">Account verification</div>
+          <div style="font-size:12px; color:var(--muted);">Confirm your email address to earn the Verified badge.</div>
+        </div>
+        <span id="security-verified-badge" class="badge badge-unverified">Unverified account</span>
+      </div>
+
+      <!-- Email Verification Block -->
+      <div id="email-verification-box" style="padding:16px; border-radius:var(--radius-md); background:var(--bg); border:1px solid var(--border); margin-bottom:22px;">
+        <h3 style="margin:0 0 6px; font-size:15px; font-weight:700;">Email Verification</h3>
+        <p style="margin:0 0 12px; font-size:12px; color:var(--muted);">
+          We'll send a confirmation link to <strong id="verify-email-address">your email address</strong>.
+        </p>
+        <button type="button" id="send-verify-email-btn" class="btn btn-primary" style="width:100%;" onclick="handleSendVerificationEmail()">
+          Send verification email
+        </button>
+      </div>
+
+      <!-- Email Password Reset Link Only -->
+      <div style="padding-top:16px; border-top:1px solid var(--border);">
+        <h3 style="margin:0 0 6px; font-size:15px; font-weight:700;">Reset password</h3>
+        <p style="margin:0 0 14px; font-size:13px; color:var(--muted);">
+          For your security, passwords can only be reset via email link. We'll send a link to <strong id="security-email">your email address</strong>.
+        </p>
+        <button type="button" id="send-reset-link-btn" class="btn btn-secondary" style="width:100%;" onclick="handleSendResetEmail()">
+          Email me a reset link
+        </button>
+      </div>
+    </section>
+
     <!-- GENERIC PLACEHOLDER VIEW (for Phase 2/3 items) -->
     <section id="view-placeholder" class="panel-card hidden">
       <h2 id="placeholder-title" class="panel-title">Coming soon</h2>
@@ -861,23 +856,7 @@
     </div>
   </div>
 
-  <!-- Bottom Navigation -->
-  <nav class="bottom-nav" aria-label="Primary navigation">
-    <div class="bottom-nav-inner">
-      <a href="index.html" class="nav-tab">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-        <span>Home</span>
-      </a>
-      <a href="list-bike.html" class="nav-tab">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-        <span>Add Bikes</span>
-      </a>
-      <a href="account.html" class="nav-tab active">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        <span>Account</span>
-      </a>
-    </div>
-  </nav>
+  
 
   <script>
     (function () {
@@ -900,7 +879,7 @@
       // 2. VIEW SWITCHING
       // =====================================================================
       window.showView = function (viewName) {
-        ['view-menu', 'view-edit-profile', 'view-my-bikes', 'view-placeholder'].forEach(function (id) {
+        ['view-menu', 'view-edit-profile', 'view-my-bikes', 'view-security', 'view-bookings', 'view-placeholder'].forEach(function (id) {
           document.getElementById(id).classList.add('hidden');
         });
         document.getElementById('view-' + viewName).classList.remove('hidden');
@@ -975,10 +954,10 @@
 
         var badge = document.getElementById('header-verified-badge');
         if (currentProfile.is_verified) {
-          badge.textContent = 'Verified account';
+          badge.textContent = 'Verified';
           badge.className = 'badge badge-verified';
         } else {
-          badge.textContent = 'Unverified account';
+          badge.textContent = 'Unverified';
           badge.className = 'badge badge-unverified';
         }
       }
@@ -1119,6 +1098,193 @@
         showAlert('bikes-alert', 'Listing deleted.', false);
         window.openMyBikes();
       };
+
+      // =====================================================================
+      // 5B. VERIFICATION & SECURITY (SMS Verification & Password Reset)
+      // =====================================================================
+      // =====================================================================
+      // 5B. VERIFICATION & SECURITY (Email Verification & Password Reset)
+      // =====================================================================
+      window.openSecurity = function () {
+        document.getElementById('security-alert').classList.add('hidden');
+        var userEmail = (currentUser && currentUser.email) ? currentUser.email : 'your email address';
+        document.getElementById('security-email').textContent = userEmail;
+        document.getElementById('verify-email-address').textContent = userEmail;
+
+        var isVerified = Boolean(
+          (currentUser && currentUser.email_confirmed_at) ||
+          (currentProfile && currentProfile.is_verified)
+        );
+
+        var badge = document.getElementById('security-verified-badge');
+        var emailBox = document.getElementById('email-verification-box');
+
+        if (isVerified) {
+          badge.textContent = 'Verified account';
+          badge.className = 'badge badge-verified';
+          emailBox.classList.add('hidden');
+        } else {
+          badge.textContent = 'Unverified account';
+          badge.className = 'badge badge-unverified';
+          emailBox.classList.remove('hidden');
+        }
+
+        window.showView('security');
+      };
+
+      window.handleSendVerificationEmail = async function () {
+        if (!supabaseClient || !currentUser || !currentUser.email) {
+          showAlert('security-alert', 'Connect your Supabase Anon Key and sign in first.', true);
+          return;
+        }
+
+        var btn = document.getElementById('send-verify-email-btn');
+        btn.disabled = true;
+        btn.textContent = 'Sending...';
+
+        try {
+          var res = await supabaseClient.auth.resend({
+            type: 'signup',
+            email: currentUser.email,
+            options: {
+              emailRedirectTo: window.location.href
+            }
+          });
+          if (res.error) throw res.error;
+          showAlert('security-alert', 'Verification email sent to ' + currentUser.email + '. Check your inbox!', false);
+        } catch (err) {
+          showAlert('security-alert', 'Could not send verification email: ' + err.message, true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Resend verification email';
+        }
+      };
+
+
+      window.handleSendResetEmail = async function () {
+        if (!supabaseClient || !currentUser || !currentUser.email) {
+          showAlert('security-alert', 'Connect your Supabase Anon Key and sign in to send a reset email.', true);
+          return;
+        }
+
+        var btn = document.getElementById('send-reset-link-btn');
+        btn.disabled = true;
+        btn.textContent = 'Sending...';
+
+        try {
+          var res = await supabaseClient.auth.resetPasswordForEmail(currentUser.email, {
+            redirectTo: window.location.href
+          });
+          if (res.error) throw res.error;
+          showAlert('security-alert', 'Password reset email sent to ' + currentUser.email + '.', false);
+        } catch (err) {
+          showAlert('security-alert', 'Could not send reset email: ' + err.message, true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Email me a reset link';
+        }
+      };
+
+      // =====================================================================
+      // 5C. MY BOOKINGS (Upcoming & Previous)
+      // =====================================================================
+      window.openBookings = async function () {
+        window.showView('bookings');
+        await loadBookings();
+      };
+
+      function formatBookingDate(dateStr) {
+        if (!dateStr) return '';
+        var d = new Date(dateStr + 'T00:00:00');
+        return d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
+      }
+
+      function renderBookingCard(b, isUpcoming) {
+        var statusColor = b.status === 'cancelled'
+          ? '#b91c1c'
+          : (isUpcoming ? '#15803d' : 'var(--muted)');
+        var statusLabel = b.status
+          ? b.status.charAt(0).toUpperCase() + b.status.slice(1)
+          : (isUpcoming ? 'Confirmed' : 'Completed');
+
+        var imgHtml = b.bike_image
+          ? '<img src="' + b.bike_image + '" alt="' + b.bike_name + '" style="width:84px; height:84px; object-fit:cover; border-radius:10px; flex-shrink:0;" />'
+          : '<div style="width:84px; height:84px; border-radius:10px; background:var(--border); display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--muted); flex-shrink:0;">No photo</div>';
+
+        return (
+          '<div style="display:flex; gap:14px; align-items:center; padding:14px; border-radius:var(--radius-md); background:var(--bg); border:1px solid var(--border);">' +
+            imgHtml +
+            '<div style="flex:1; min-width:0;">' +
+              '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">' +
+                '<div style="font-size:15px; font-weight:700;">' + b.bike_name + '</div>' +
+                '<span style="font-size:12px; font-weight:600; color:' + statusColor + ';">' + statusLabel + '</span>' +
+              '</div>' +
+              '<div style="font-size:13px; color:var(--muted); margin-top:4px;">' +
+                formatBookingDate(b.start_date) + ' &ndash; ' + formatBookingDate(b.end_date) +
+              '</div>' +
+              (b.location ? '<div style="font-size:12px; color:var(--muted); margin-top:2px;">' + b.location + '</div>' : '') +
+              '<div style="font-size:14px; font-weight:700; margin-top:8px;">$' + Number(b.total_price).toFixed(2) + '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      async function loadBookings() {
+        var upList = document.getElementById('bookings-upcoming');
+        var prevList = document.getElementById('bookings-previous');
+
+        upList.innerHTML = '<p style="font-size:14px; color:var(--muted);">Loading bookings...</p>';
+        prevList.innerHTML = '<p style="font-size:14px; color:var(--muted);">Loading bookings...</p>';
+
+        if (!supabaseClient || !currentUser) {
+          var emptyMsg = '<p style="font-size:14px; color:var(--muted);">Sign in to view your bookings.</p>';
+          upList.innerHTML = emptyMsg;
+          prevList.innerHTML = emptyMsg;
+          return;
+        }
+
+        try {
+          var res = await supabaseClient
+            .from('bookings')
+            .select('*')
+            .eq('user_id', currentUser.id)
+            .order('start_date', { ascending: false });
+
+          if (res.error) throw res.error;
+
+          var rows = res.data || [];
+          var today = new Date();
+          today.setHours(0, 0, 0, 0);
+
+          var upcoming = [];
+          var previous = [];
+
+          rows.forEach(function (b) {
+            var endDate = new Date(b.end_date + 'T00:00:00');
+            if (b.status === 'confirmed' && endDate >= today) {
+              upcoming.push(b);
+            } else {
+              previous.push(b);
+            }
+          });
+
+          // Sort upcoming soonest-first
+          upcoming.sort(function (a, b) {
+            return new Date(a.start_date) - new Date(b.start_date);
+          });
+
+          upList.innerHTML = upcoming.length
+            ? upcoming.map(function (b) { return renderBookingCard(b, true); }).join('')
+            : '<div style="padding:28px 16px; text-align:center; border:1px dashed var(--border); border-radius:var(--radius-md); color:var(--muted); font-size:14px;">No upcoming bookings yet.</div>';
+
+          prevList.innerHTML = previous.length
+            ? previous.map(function (b) { return renderBookingCard(b, false); }).join('')
+            : '<div style="padding:28px 16px; text-align:center; border:1px dashed var(--border); border-radius:var(--radius-md); color:var(--muted); font-size:14px;">No previous bookings yet.</div>';
+        } catch (err) {
+          upList.innerHTML = '<p style="font-size:14px; color:#b91c1c;">Could not load bookings: ' + err.message + '</p>';
+          prevList.innerHTML = '';
+        }
+      }
 
       // =====================================================================
       // 6. LOG OUT & DELETE ACCOUNT
