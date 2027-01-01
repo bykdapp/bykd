@@ -1288,6 +1288,34 @@
       box-shadow: var(--shadow-sm);
     }
 
+    .password-wrap {
+      position: relative;
+    }
+
+    .password-wrap .input {
+      padding-right: 64px;
+    }
+
+    .toggle-password-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .toggle-password-btn:hover {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
   </style>
 </head>
 <body>
@@ -1706,7 +1734,12 @@
         </div>
         <div class="field-group">
           <label class="field-label" for="auth-gate-password">Password</label>
-          <input id="auth-gate-password" class="input" type="password" required minlength="6" placeholder="••••••••" />
+          <div class="password-wrap">
+            <input id="auth-gate-password" class="input" type="password" required minlength="6" placeholder="••••••••" />
+            <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('auth-gate-password', this)" aria-label="Show password">
+              Show
+            </button>
+          </div>
         </div>
         <p id="auth-gate-error" class="field-error hidden"></p>
         <button id="auth-gate-submit" type="submit" class="btn btn-primary" style="width:100%;">
@@ -2532,6 +2565,15 @@
           mode === 'login' ? 'Log in & Publish' : 'Create Account & Publish';
       };
 
+      window.togglePasswordVisibility = function (inputId, btn) {
+        var input = document.getElementById(inputId);
+        if (!input) return;
+        var isPassword = input.type === 'password';
+        input.type = isPassword ? 'text' : 'password';
+        btn.textContent = isPassword ? 'Hide' : 'Show';
+        btn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+      };
+      
       window.handleAuthGateSubmit = async function (event) {
         event.preventDefault();
         var email = document.getElementById('auth-gate-email').value.trim();
